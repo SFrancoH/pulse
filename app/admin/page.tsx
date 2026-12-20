@@ -1,5 +1,6 @@
 "use client";
 
+import BuscarGanador from "@/components/BuscarGanador";
 import Link from "next/link";
 import EliminarProyectoDialog from "@/components/EliminarProyectoDialog";
 import { parseCsvBoletas } from "@/lib/boletas-csv";
@@ -372,6 +373,9 @@ export default function AdminDashboardPage() {
                         </div>
 
                         <div className="grid gap-3">
+                          {canManageProjects && <BuscarGanador proyecto={proyecto.nombre}
+                            className="rounded-2xl border border-[#1A1A1A] bg-white px-5 py-4 text-center text-lg font-semibold"
+                            endpoint={`/api/admin/proyectos/${encodeURIComponent(proyecto.id)}/buscar-ganador`} />}
                           {canManageProjects && (
                             <Link href={`/admin/proyectos/${encodeURIComponent(proyecto.id)}/sorteos`} className="rounded-2xl border border-[#1A1A1A] bg-white px-5 py-4 text-center text-lg font-semibold">
                               Configurar premio mayor y anticipados

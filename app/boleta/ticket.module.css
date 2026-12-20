@@ -49,7 +49,7 @@
   overflow-wrap: anywhere;
 }
 
-.name, .address, .phone, .seller {
+.name, .phone, .seller {
   position: absolute;
   top: 6%;
   box-sizing: border-box;
@@ -70,8 +70,7 @@
   line-height: 1.15;
 }
 
-.name { left: 1.8%; }
-.address { left: 4.6%; }
+.name { left: 1.8%; width: 4.95%; white-space: normal; overflow-wrap: anywhere; line-height: 1.22; }
 .phone { left: 7.2%; }
 .seller { left: 10%; }
 

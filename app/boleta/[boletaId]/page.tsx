@@ -1,3 +1,4 @@
+import { datosComprador } from "@/lib/boleta-comprador";
 import BoletaVirtual from "../BoletaVirtual";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
@@ -7,19 +8,12 @@ type PageProps = {
   }>;
 };
 
-function ocultarTelefono(telefono?: string | null) {
-  if (!telefono) return "No registrado";
-  const limpio = telefono.replace(/\D/g, "");
-  if (limpio.length <= 4) return telefono;
-  return `******${limpio.slice(-4)}`;
-}
-
 export default async function BoletaPage({ params }: PageProps) {
   const { boletaId } = await params;
 
   const { data: boleta, error } = await supabaseAdmin
     .from("boletas")
-    .select("id,empresa_id,proyecto_id,numero,estado,nombre_cliente,telefono_cliente,valor_pagado,vendedor_nombre")
+    .select("id,empresa_id,proyecto_id,numero,estado,nombre_cliente,telefono_cliente,valor_pagado,vendedor_nombre,vendedor_user_id")
     .eq("id", boletaId)
     .single();
 
@@ -47,13 +41,14 @@ export default async function BoletaPage({ params }: PageProps) {
     .eq("empresa_id", boleta.empresa_id)
     .maybeSingle();
 
+  const comprador = await datosComprador(boleta);
   const pagado = Number(boleta.valor_pagado || 0);
   const precio = proyecto?.precio_boleta == null ? null : Number(proyecto.precio_boleta);
   return (
     <BoletaVirtual key={boletaId} empresa={empresa?.nombre} proyectoId={boleta.proyecto_id}
       proyecto={proyecto?.nombre || boleta.proyecto_id} poster={proyecto?.flyer_url}
       numero={boleta.numero} estado={boleta.estado || "Desconocido"}
-      nombre={boleta.nombre_cliente} telefono={ocultarTelefono(boleta.telefono_cliente)}
+      nombre={comprador.nombre_cliente} telefono={comprador.telefono_cliente}
       vendedor={boleta.vendedor_nombre} precio={precio} pagado={pagado}
       saldo={precio == null ? null : Math.max(0, precio - pagado)} />
   );
