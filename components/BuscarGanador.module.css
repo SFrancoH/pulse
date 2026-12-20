@@ -1,0 +1,28 @@
+.lookup {
+  margin: auto;
+  width: min(400px, calc(100vw - 32px));
+  padding: 24px;
+  background: white;
+  color: var(--pulse-ink, #1a1a1a);
+  border: 0;
+  border-radius: 20px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.lookup::backdrop { background: rgb(0 0 0 / 55%); }
+.lookup h2 { font-size: 24px; font-weight: 750; margin: 0; }
+.lookup p { margin: 4px 0 24px; }
+.lookup label { display: block; font-weight: 600; }
+.lookup input {
+  display: block; width: 100%; margin-top: 8px; padding: 8px;
+  border: 1px solid #817f79; border-radius: 12px;
+  font-size: 32px; text-align: center; letter-spacing: .2em;
+  font-variant-numeric: tabular-nums;
+}
+.lookup [role=status] { color: #993818; margin-top: 8px; }
+.lookup footer { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+.lookup footer button {
+  flex: 1 1 112px; min-height: 44px; border-radius: 12px;
+  border: 1px solid currentColor; background: white; color: inherit; cursor: pointer;
+}
+.lookup footer button[type=submit] { background: var(--pulse-ink, #1a1a1a); color: white; }

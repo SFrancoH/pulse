@@ -1128,3 +1128,7 @@ En `ticket.module.css` el arte gira 90° en sentido horario hasta 720 px de anch
 ### 2026-12-20 · Fondo de consulta pública
 
 En `app/boleta/ticket.module.css` se usa #f2ede4 para el fondo de ambas rutas de consulta. Se conservan el arte, la tarjeta y la impresión. Pasaron las tres pruebas de `tests/boleta-virtual.test.mjs` y la comprobación de estilos en Chromium a 390 y 1440 px. Base de main 5348758cbe8d8285b5d027084bc5c2bb8d28b025. Pendiente comprobar el despliegue.
+
+### 2026-12-20 · BUSCAR GANADOR
+
+Se integra solo el buscador de cd887fcc905a375c6f9a2e642e31fd3527481bdb. Cada proyecto permite consultar por número dentro de su empresa con acceso de gestión, para Oficina y vendedores. Prueba local de tests/buscar-ganador.test.mjs y verificación con datos simulados en móvil y escritorio. Sin cambios en la vista pública ni en los datos del comprador.
