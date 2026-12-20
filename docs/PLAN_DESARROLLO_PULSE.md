@@ -1124,3 +1124,7 @@ Se amplió la altura de los cuatro campos verticales del 50 % al 66 % del arte e
 ### 2026-12-20 · PULSE · Boleta en pantalla vertical
 
 En `ticket.module.css` el arte gira 90° en sentido horario hasta 720 px de ancho en orientación vertical. El resumen queda debajo en dos o tres columnas. Se conserva la impresión horizontal. Prueba aislada en Chromium con seis tamaños de pantalla y emulación de impresión. Sin cambios de API, datos o permisos.
+
+### 2026-12-20 · Fondo de consulta pública
+
+En `app/boleta/ticket.module.css` se usa #f2ede4 para el fondo de ambas rutas de consulta. Se conservan el arte, la tarjeta y la impresión. Pasaron las tres pruebas de `tests/boleta-virtual.test.mjs` y la comprobación de estilos en Chromium a 390 y 1440 px. Base de main 5348758cbe8d8285b5d027084bc5c2bb8d28b025. Pendiente comprobar el despliegue.

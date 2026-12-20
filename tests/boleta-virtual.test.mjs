@@ -39,3 +39,9 @@ test("Mantiene el afiche propio de otros proyectos y funciona sin vendedor", () 
   assert.doesNotMatch(html, /wa\.me/);
   assert.match(render({proyectoId: "z6D7TmXDOdu2At3H4Tqy_gran_combo_dorado"}), /gran-combo-dorado-javier-toyotas.png/);
 });
+
+test("El fondo de la consulta pública usa el tono de papel de PULSE", () => {
+  const css = readFileSync("app/boleta/ticket.module.css", "utf8");
+  assert.match(css, /\.screen\s*\{[^}]*background:\s*var\(--pulse-paper\)/);
+  assert.match(css, /--pulse-paper:\s*#f2ede4;/i);
+});

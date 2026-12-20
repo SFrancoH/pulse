@@ -1,7 +1,7 @@
 .screen {
   min-height: 100vh;
   padding: clamp(8px, 2vw, 20px);
-  background: var(--pulse-ink);
+  background: var(--pulse-paper);
   font-family: Arial, Helvetica, sans-serif;
 }
 
