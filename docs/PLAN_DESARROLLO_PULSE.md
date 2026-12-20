@@ -1132,3 +1132,7 @@ En `app/boleta/ticket.module.css` se usa #f2ede4 para el fondo de ambas rutas de
 ### 2026-12-20 · BUSCAR GANADOR
 
 Se integra solo el buscador de cd887fcc905a375c6f9a2e642e31fd3527481bdb. Cada proyecto permite consultar por número dentro de su empresa con acceso de gestión, para Oficina y vendedores. Prueba local de tests/buscar-ganador.test.mjs y verificación con datos simulados en móvil y escritorio. Sin cambios en la vista pública ni en los datos del comprador.
+
+### 2026-12-20 · Talón y datos del comprador · PR #51
+
+Se conserva el buscador publicado en a348f3dd3ee65ec606aaf1d3677782b1c011a02f. Ambas vistas de la boleta usan datosComprador en servidor. Se elimina dirección del talón y se amplía el nombre. Nombre y teléfono completos para administradores autorizados o el vendedor asignado, iniciales y terminación para visitantes. Sin cambios en pagos, reservas ni enlaces. Pruebas de presentación y permisos en tests/boleta-virtual.test.mjs.

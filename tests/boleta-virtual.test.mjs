@@ -23,7 +23,7 @@ function render(props) {
 }
 
 test("Respeta ceros, saldo, privacidad y contacto del vendedor", () => {
-  const html = render({nombre: "Cliente Ejemplo", telefono: "3000001234", contacto: "+57 000 000 0000"});
+  const html = render({nombre: "C… E…", telefono: "•••• 1234", contacto: "+57 000 000 0000"});
   assert.match(html, /Boleta 0007/);
   assert.match(html, /Abonada/);
   assert.match(html, /35\.000/);
@@ -44,4 +44,27 @@ test("El fondo de la consulta pública usa el tono de papel de PULSE", () => {
   const css = readFileSync("app/boleta/ticket.module.css", "utf8");
   assert.match(css, /\.screen\s*\{[^}]*background:\s*var\(--pulse-paper\)/);
   assert.match(css, /--pulse-paper:\s*#f2ede4;/i);
+});
+
+test("Los datos completos se entregan solo a la empresa autorizada o al vendedor asignado", async () => {
+  const src = readFileSync("lib/boleta-comprador.ts", "utf8");
+  const { outputText } = ts.transpileModule(src, { compilerOptions: {
+    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
+  }});
+  const mod = {};
+  let session = null;
+  new Function("require", "exports", outputText)(() => ({getCurrentAdminSession: async () => session}), mod);
+  const ticket = {empresa_id:"a", vendedor_user_id:"1", nombre_cliente:"Cliente Ejemplo", telefono_cliente:"3000001234"};
+  for (session of [null,{rol:"empresa_admin",empresa_id:"b"},{rol:"vendedor",empresa_id:"a",user_id:"2"}]) {
+    const data = await mod.datosComprador(ticket);
+    assert.equal(data.nombre_cliente, "C… E…");
+    assert.equal(data.telefono_cliente, "•••• 1234");
+  }
+  for (session of [{rol:"empresa_admin",empresa_id:"a"},{rol:"vendedor",empresa_id:"a",user_id:"1"}]) {
+    const data = await mod.datosComprador(ticket);
+    const html = render({nombre:data.nombre_cliente,telefono:data.telefono_cliente});
+    assert.match(html,/Cliente Ejemplo/);
+    assert.match(html,/3000001234/);
+    assert.doesNotMatch(html,/Dirección/);
+  }
 });

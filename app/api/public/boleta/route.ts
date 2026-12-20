@@ -1,3 +1,4 @@
+import { datosComprador } from "@/lib/boleta-comprador";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 function parametro(url: URL, nombre: string) {
@@ -69,8 +70,7 @@ export async function GET(req: Request) {
         numero: boleta.numero,
         estado: boleta.estado,
         disponible: String(boleta.estado || "").toLowerCase() === "disponible",
-        nombre_cliente: boleta.nombre_cliente,
-        telefono_cliente: boleta.telefono_cliente ? String(boleta.telefono_cliente).replace(/\d(?=\d{4})/g, "*") : null,
+        ...await datosComprador(boleta),
         valor_pagado: valorPagado,
         saldo_pendiente: Math.max(precioBoleta - valorPagado, 0),
       },
@@ -79,7 +79,7 @@ export async function GET(req: Request) {
         : vendedorNombre && !esOficina
           ? { nombre: vendedorNombre, telefono: null }
           : null,
-    });
+    }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error: unknown) {
     return Response.json({ success: false, message: error instanceof Error ? error.message : "Error interno." }, { status: 500 });
   }

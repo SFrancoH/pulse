@@ -46,11 +46,7 @@ export default function BoletaVirtual(props: Props) {
   const [failed, setFailed] = useState<string[]>([]);
   const flyer = [plantilla, props.poster].find(src => src && !failed.includes(src) && /^https:\/\//i.test(src));
   const seller = props.vendedor || "Oficina";
-  const phone = props.telefono?.replace(/\D/g, "") || "";
-  const buyer = {
-    name: props.nombre?.trim() ? props.nombre.trim().split(/\s+/).map(part => Array.from(part)[0] + "…").join(" ") : "",
-    phone: phone.length >= 4 ? "•••• " + phone.slice(-4) : "",
-  };
+  const buyer = { name: props.nombre?.trim(), phone: props.telefono?.trim() };
   const contacto = props.contacto?.replace(/\D/g, "");
   const estado = estados[props.estado.toLowerCase()] ?? props.estado;
   const [codes, setCodes] = useState<{url: string; qr: string; barcodeUrl: string}>();
@@ -85,7 +81,6 @@ export default function BoletaVirtual(props: Props) {
             className={flyer === plantilla ? styles.flyer : styles.poster}
             onError={() => setFailed(list => [...list, flyer])} />}
           <div className={styles.name} aria-hidden="true">{buyer.name || "—"}</div>
-          <div className={styles.address} aria-hidden="true">—</div>
           <div className={styles.phone} aria-hidden="true">{buyer.phone || "—"}</div>
           <div className={styles.seller} aria-hidden="true">{seller}</div>
           <div className={styles.number} aria-hidden="true">{numero}</div>
