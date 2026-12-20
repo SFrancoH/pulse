@@ -192,6 +192,37 @@
   .mobileQr { display: block; }
 }
 
+
+@media screen and (max-width: 720px) and (orientation: portrait) {
+  .screen { padding: 0; }
+  .ticket { position: relative; overflow: clip; }
+
+  /* Reservar la altura del arte girado sin rotar los datos de la boleta. */
+  .ticket::before {
+    content: "";
+    display: block;
+    aspect-ratio: 901 / 1600;
+  }
+
+  .art {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    width: calc(100% * 1600 / 901);
+    transform-origin: top left;
+    transform: rotate(90deg);
+  }
+
+  .details { margin-top: 4px; border-radius: 0; }
+  .summary > div { min-width: 0; overflow-wrap: anywhere; }
+  .details dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .details dl > div { min-width: 0; }
+}
+
+@media screen and (min-width: 540px) and (max-width: 720px) and (orientation: portrait) {
+  .details dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
 @media print {
   .screen {
     min-height: auto;

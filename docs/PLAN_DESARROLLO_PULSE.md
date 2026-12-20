@@ -1120,3 +1120,7 @@ Copiar, completar con datos reales y añadir una nueva entrada cronológica:
 ### 2026-12-20 · Campos del talón de la boleta virtual
 
 Se amplió la altura de los cuatro campos verticales del 50 % al 66 % del arte en `ticket.module.css`. El espacio interior en ambos extremos mide 1,1 % del ancho del arte. Se conservan el ancho, la posición superior, las rutas y los permisos. Prueba aislada de estilos en Chromium con 320, 390, 768, 1440 y 1600 px. Se comprobó el espacio antes de «Oficina» y la separación del código de barras. Pendiente validar sobre la plantilla publicada.
+
+### 2026-12-20 · PULSE · Boleta en pantalla vertical
+
+En `ticket.module.css` el arte gira 90° en sentido horario hasta 720 px de ancho en orientación vertical. El resumen queda debajo en dos o tres columnas. Se conserva la impresión horizontal. Prueba aislada en Chromium con seis tamaños de pantalla y emulación de impresión. Sin cambios de API, datos o permisos.
