@@ -1110,3 +1110,17 @@ Copiar, completar con datos reales y añadir una nueva entrada cronológica:
 - **Vercel Production:** deployment `dpl_CWFeQjc7vRdkgyJonXh9jnqdFcPd`, READY y SHA de merge confirmado en `pulse-sand-omega.vercel.app`. [Deployment](https://vercel.com/soy-sebastian-franco-s-projects/pulse/CWFeQjc7vRdkgyJonXh9jnqdFcPd).
 - **Verificación productiva de solo lectura:** portada HTTP 200 y API de disponibilidad Oficina HTTP 200 con `success: true` sobre el proyecto histórico consultado. No se ejecutaron apartados ni ventas reales, por lo que el flujo de confirmación autenticado se acredita solo con fixtures. SQL, configuración externa, hoja y datos vigentes se mantuvieron intactos.
 - **Siguiente acción:** probar un apartado y su confirmación con una boleta de ensayo de Oficina, y medir el flujo operativo sin Google Sheets antes de atribuir otros retrasos. Los ajustes de contador y mensajes siguen fuera de M-039.
+
+### 2026-12-20 · Boleta virtual de PULSE
+
+- Base de main en `5f5e10c7c262af085020ded798f9447f2c11f5fb`. Implementación local en `app/boleta/BoletaClient.tsx`, `[boletaId]/page.tsx`, `BoletaVirtual.tsx` y `ticket.module.css`. Ambas entradas conservan sus URL y comparten plantilla, talón, códigos de barras, QR ampliable, iniciales, teléfono oculto y saldo. El proyecto Gran Combo Dorado usa el arte de boleta de Core. Otros proyectos mantienen su afiche. El resumen conserva el precio en ausencia de dirección y la consulta por parámetros conserva el contacto de vendedor.
+- La consulta directa pide únicamente las columnas usadas y valida la empresa del proyecto. Sin migración, escrituras, cambios de API, integración o página de venta.
+- Verificación aislada con Next 16.2.4 y datos simulados. Compilación de las rutas, TypeScript, dos pruebas de `tests/boleta-virtual.test.mjs` y ambas entradas en Chromium a 320, 390 y 1440 px con imágenes externas bloqueadas. Pendiente validar el arte remoto y un QR físico en el dominio público tras la integración y el despliegue.
+
+### 2026-12-20 · Campos del talón de la boleta virtual
+
+Se amplió la altura de los cuatro campos verticales del 50 % al 66 % del arte en `ticket.module.css`. El espacio interior en ambos extremos mide 1,1 % del ancho del arte. Se conservan el ancho, la posición superior, las rutas y los permisos. Prueba aislada de estilos en Chromium con 320, 390, 768, 1440 y 1600 px. Se comprobó el espacio antes de «Oficina» y la separación del código de barras. Pendiente validar sobre la plantilla publicada.
+
+### 2026-12-20 · PULSE · Boleta en pantalla vertical
+
+En `ticket.module.css` el arte gira 90° en sentido horario hasta 720 px de ancho en orientación vertical. El resumen queda debajo en dos o tres columnas. Se conserva la impresión horizontal. Prueba aislada en Chromium con seis tamaños de pantalla y emulación de impresión. Sin cambios de API, datos o permisos.

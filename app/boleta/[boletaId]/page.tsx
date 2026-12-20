@@ -1,3 +1,4 @@
+import BoletaVirtual from "../BoletaVirtual";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
 type PageProps = {
@@ -13,31 +14,12 @@ function ocultarTelefono(telefono?: string | null) {
   return `******${limpio.slice(-4)}`;
 }
 
-function formatearCOP(valor?: number | null) {
-  return "$" + Number(valor || 0).toLocaleString("es-CO");
-}
-
-function estadoLabel(estado?: string | null) {
-  const value = estado || "desconocido";
-
-  const labels: Record<string, string> = {
-    disponible: "Disponible",
-    asignada: "Asignada a vendedor",
-    reservado: "Reservada",
-    abonado: "Abonada",
-    pagado: "Pagada",
-    cancelado: "Cancelada",
-  };
-
-  return labels[value] || value;
-}
-
 export default async function BoletaPage({ params }: PageProps) {
   const { boletaId } = await params;
 
   const { data: boleta, error } = await supabaseAdmin
     .from("boletas")
-    .select("id,empresa_id,proyecto_id,numero,estado,nombre_cliente,telefono_cliente,email_cliente,valor_pagado,metodo_pago,pagado_en,vendedor_nombre,vendedor_asignado_en")
+    .select("id,empresa_id,proyecto_id,numero,estado,nombre_cliente,telefono_cliente,valor_pagado,vendedor_nombre")
     .eq("id", boletaId)
     .single();
 
@@ -54,69 +36,25 @@ export default async function BoletaPage({ params }: PageProps) {
 
   const { data: empresa } = await supabaseAdmin
     .from("empresas")
-    .select("nombre,slug")
+    .select("nombre")
     .eq("id", boleta.empresa_id)
     .maybeSingle();
 
   const { data: proyecto } = await supabaseAdmin
     .from("proyectos")
-    .select("nombre,slug,precio_boleta")
+    .select("nombre,flyer_url,precio_boleta")
     .eq("id", boleta.proyecto_id)
+    .eq("empresa_id", boleta.empresa_id)
     .maybeSingle();
 
+  const pagado = Number(boleta.valor_pagado || 0);
+  const precio = proyecto?.precio_boleta == null ? null : Number(proyecto.precio_boleta);
   return (
-    <main className="min-h-screen bg-[#F2EDE4] px-4 py-8 text-[#1A1A1A]">
-      <section className="mx-auto max-w-2xl overflow-hidden rounded-3xl bg-white shadow-sm">
-        <div className="bg-[#1A1A1A] px-6 py-5 text-white">
-          <p className="text-sm uppercase tracking-[3px] text-white/60">Verificación de boleta</p>
-          <h1 className="mt-2 text-5xl font-bold">#{boleta.numero}</h1>
-        </div>
-
-        <div className="p-6">
-          <div className="rounded-2xl border border-[#E0D9CE] bg-[#F2EDE4] p-5 text-center">
-            <p className="text-sm uppercase tracking-[3px] text-[#9A9187]">Estado actual</p>
-            <p className="mt-2 text-3xl font-bold text-[#E8620A]">{estadoLabel(boleta.estado)}</p>
-          </div>
-
-          <div className="mt-6 grid gap-3 text-sm">
-            <div className="rounded-xl border border-[#E0D9CE] p-4">
-              <p className="text-[#9A9187]">Empresa</p>
-              <p className="mt-1 text-lg font-semibold">{empresa?.nombre || boleta.empresa_id}</p>
-            </div>
-
-            <div className="rounded-xl border border-[#E0D9CE] p-4">
-              <p className="text-[#9A9187]">Proyecto</p>
-              <p className="mt-1 text-lg font-semibold">{proyecto?.nombre || boleta.proyecto_id}</p>
-            </div>
-
-            <div className="rounded-xl border border-[#E0D9CE] p-4">
-              <p className="text-[#9A9187]">Comprador</p>
-              <p className="mt-1 text-lg font-semibold">{boleta.nombre_cliente || "No registrado"}</p>
-            </div>
-
-            <div className="rounded-xl border border-[#E0D9CE] p-4">
-              <p className="text-[#9A9187]">Teléfono</p>
-              <p className="mt-1 text-lg font-semibold">{ocultarTelefono(boleta.telefono_cliente)}</p>
-            </div>
-
-            <div className="rounded-xl border border-[#E0D9CE] p-4">
-              <p className="text-[#9A9187]">Valor pagado</p>
-              <p className="mt-1 text-lg font-semibold">{formatearCOP(boleta.valor_pagado)}</p>
-            </div>
-
-            {boleta.vendedor_nombre && (
-              <div className="rounded-xl border border-[#E0D9CE] p-4">
-                <p className="text-[#9A9187]">Vendedor asignado</p>
-                <p className="mt-1 text-lg font-semibold">{boleta.vendedor_nombre}</p>
-              </div>
-            )}
-          </div>
-
-          <p className="mt-6 text-center text-xs text-[#9A9187]">
-            Esta página muestra el estado registrado actualmente en el sistema.
-          </p>
-        </div>
-      </section>
-    </main>
+    <BoletaVirtual key={boletaId} empresa={empresa?.nombre} proyectoId={boleta.proyecto_id}
+      proyecto={proyecto?.nombre || boleta.proyecto_id} poster={proyecto?.flyer_url}
+      numero={boleta.numero} estado={boleta.estado || "Desconocido"}
+      nombre={boleta.nombre_cliente} telefono={ocultarTelefono(boleta.telefono_cliente)}
+      vendedor={boleta.vendedor_nombre} precio={precio} pagado={pagado}
+      saldo={precio == null ? null : Math.max(0, precio - pagado)} />
   );
 }

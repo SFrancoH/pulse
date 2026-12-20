@@ -1,0 +1,254 @@
+.screen {
+  min-height: 100vh;
+  padding: clamp(8px, 2vw, 20px);
+  background: var(--pulse-ink);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.ticket {
+  max-width: 1600px;
+  margin-inline: auto;
+}
+
+.art {
+  position: relative;
+  aspect-ratio: 1600 / 901;
+  overflow: hidden;
+  isolation: isolate;
+  container-type: inline-size;
+  background: var(--pulse-ink);
+  color: var(--pulse-ink);
+}
+
+.flyer {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+}
+
+.placeholder {
+  position: absolute;
+  inset: 6% 5% 28% 19%;
+  display: grid;
+  align-content: center;
+  gap: 1.5cqw;
+  border: 1px solid var(--pulse-divider);
+  border-radius: 2cqw;
+  padding: 3cqw;
+  color: var(--pulse-on-ink);
+  text-align: center;
+  font-size: 2.3cqw;
+}
+
+.placeholder strong {
+  font-size: 4.8cqw;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+}
+
+.name, .address, .phone, .seller {
+  position: absolute;
+  top: 6%;
+  box-sizing: border-box;
+  height: 66%;
+  width: 2.15%;
+  display: flex;
+  align-items: center;
+  padding-block: .2cqw;
+  padding-inline: 1.1cqw;
+  overflow: hidden;
+  white-space: nowrap;
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  background: var(--color-white);
+  color: var(--pulse-ticket-print-ink);
+  font-size: 1.15cqw;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.name { left: 1.8%; }
+.address { left: 4.6%; }
+.phone { left: 7.2%; }
+.seller { left: 10%; }
+
+.number, .barcode, .stubBarcode, .qr {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: var(--color-white);
+  color: var(--pulse-ticket-print-ink);
+}
+
+.number {
+  inset: 72.1% 0.8% auto 82.6%;
+  height: 7.5%;
+  font-size: 3.4cqw;
+  font-weight: 900;
+  letter-spacing: .1cqw;
+  border-radius: 1cqw;
+}
+
+.barcode {
+  inset: 79.7% 0.8% auto 82.6%;
+  height: 10.6%;
+  border-radius: 1cqw;
+}
+
+.stubBarcode {
+  inset: 78.4% auto auto 1.55%;
+  width: 11.75%;
+  height: 12%;
+  border-radius: 1cqw;
+}
+
+.barcode img, .stubBarcode img {
+  position: absolute;
+  inset: 6% 2.5%;
+  display: block;
+  width: 95%;
+  height: 88%;
+  object-fit: contain;
+}
+
+.qr {
+  left: 23%;
+  top: 77.6%;
+  width: 7.5%;
+  aspect-ratio: 1;
+  border-radius: .55cqw;
+  color: var(--pulse-ink);
+  text-align: center;
+}
+
+.qr img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+.qr span { font-size: 1.4cqw; }
+
+.details {
+  margin-top: 12px;
+  padding: clamp(14px, 2.5vw, 28px);
+  background: var(--pulse-surface);
+  color: var(--pulse-ink);
+  border-radius: 14px;
+}
+
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.summary p, .summary h1 {
+  margin: 0;
+  max-width: none;
+}
+
+.summary p { color: var(--color-muted-strong); }
+.summary h1 { font-size: clamp(24px, 4vw, 36px); line-height: 1.2; letter-spacing: normal; }
+.summary strong { padding: 6px 12px; border-radius: 8px; background: var(--pulse-paper); }
+
+.details dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+  gap: 12px;
+  margin: 16px 0 0;
+}
+
+.details dt { color: var(--color-muted-strong); font-size: .8rem; }
+.details dd { margin: 2px 0 0; overflow-wrap: anywhere; font-weight: 700; }
+
+.mobileQr {
+  display: none;
+  margin-top: 16px;
+}
+
+.mobileQr summary {
+  width: fit-content;
+  cursor: pointer;
+  color: var(--pulse-ink);
+  font-weight: 700;
+}
+
+.mobileQr img {
+  display: block;
+  width: min(220px, 100%);
+  height: auto;
+  margin-top: 8px;
+}
+
+@media (max-width: 720px) {
+  .mobileQr { display: block; }
+}
+
+
+@media screen and (max-width: 720px) and (orientation: portrait) {
+  .screen { padding: 0; }
+  .ticket { position: relative; overflow: clip; }
+
+  /* Reservar la altura del arte girado sin rotar los datos de la boleta. */
+  .ticket::before {
+    content: "";
+    display: block;
+    aspect-ratio: 901 / 1600;
+  }
+
+  .art {
+    position: absolute;
+    top: 0;
+    left: 100%;
+    width: calc(100% * 1600 / 901);
+    transform-origin: top left;
+    transform: rotate(90deg);
+  }
+
+  .details { margin-top: 4px; border-radius: 0; }
+  .summary > div { min-width: 0; overflow-wrap: anywhere; }
+  .details dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .details dl > div { min-width: 0; }
+}
+
+@media screen and (min-width: 540px) and (max-width: 720px) and (orientation: portrait) {
+  .details dl { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media print {
+  .screen {
+    min-height: auto;
+    padding: 0;
+    background: var(--color-white);
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+
+  .ticket { break-inside: avoid; }
+  .details { display: none; }
+}
+
+.screen {
+  --pulse-ink: #1a1a1a;
+  --pulse-on-ink: #fff;
+  --pulse-divider: #726a61;
+  --color-white: #fff;
+  --pulse-ticket-print-ink: #111;
+  --pulse-surface: #fff;
+  --color-muted-strong: #655c52;
+  --pulse-paper: #f2ede4;
+  overflow-wrap: anywhere;
+}
+.summary h1 { font-weight: 800; }
+.number { line-height: 1; font-variant-numeric: tabular-nums; }
+.details a { text-decoration: underline; color: #075d52; }
+.details dl > div { min-width: 0; }
+.poster { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; background: var(--pulse-ink); }
