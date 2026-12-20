@@ -1129,8 +1129,10 @@ En `ticket.module.css` el arte gira 90° en sentido horario hasta 720 px de anch
 
 En `app/boleta/ticket.module.css` se usa #f2ede4 para el fondo de ambas rutas de consulta. Se conservan el arte, la tarjeta y la impresión. Pasaron las tres pruebas de `tests/boleta-virtual.test.mjs` y la comprobación de estilos en Chromium a 390 y 1440 px. Base de main 5348758cbe8d8285b5d027084bc5c2bb8d28b025. Pendiente comprobar el despliegue.
 
-### 2026-12-20 · Consulta del número ganador y talón
+### 2026-12-20 · BUSCAR GANADOR
 
-Base de main c3d25f61135f21cb540b6b56d936f8186939921e. Cada tarjeta administrativa abre BuscarGanador. La ruta GET buscar-ganador exige acceso de gestión al proyecto, cuatro dígitos y coincidencia de empresa y proyecto. Devuelve la ruta local de la boleta, sin filtrar el vendedor ni cambiar estados. Sin registro automático de premios. El talón omite dirección y dedica el espacio al nombre. Ambas entradas usan datosComprador en servidor y muestran nombre y teléfono completos a administradores autorizados y al vendedor asignado. Se conservan iniciales y terminación del teléfono para el público.
+Se integra solo el buscador de cd887fcc905a375c6f9a2e642e31fd3527481bdb. Cada proyecto permite consultar por número dentro de su empresa con acceso de gestión, para Oficina y vendedores. Prueba local de tests/buscar-ganador.test.mjs y verificación con datos simulados en móvil y escritorio. Sin cambios en la vista pública ni en los datos del comprador.
 
-Prueba local con cinco casos en tests/boleta-virtual.test.mjs y tests/buscar-ganador.test.mjs, TypeScript y compilación aislada de las rutas modificadas. Chromium con datos simulados a 375 y 1440 px. Sin cambios de tablas ni de webhooks. Pendiente de integración y comprobación en producción.
+### 2026-12-20 · Talón y datos del comprador · PR #51
+
+Se conserva el buscador publicado en a348f3dd3ee65ec606aaf1d3677782b1c011a02f. Ambas vistas de la boleta usan datosComprador en servidor. Se elimina dirección del talón y se amplía el nombre. Nombre y teléfono completos para administradores autorizados o el vendedor asignado, iniciales y terminación para visitantes. Sin cambios en pagos, reservas ni enlaces. Pruebas de presentación y permisos en tests/boleta-virtual.test.mjs.
