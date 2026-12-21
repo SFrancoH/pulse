@@ -280,6 +280,9 @@ export default function ProyectoVentaReservaClient({
   function abrirReserva() {
     if (!seleccionados.length) return mostrarToast("Selecciona al menos un número.");
     if (!reservationEndpoint) return mostrarToast("No está configurado el servicio de reserva.");
+    setFirstName("");
+    setPhone("");
+    setCity("");
     setPasoModal("datos");
     setReservadasTemporales([]);
     setConfirmadasDetalle([]);
@@ -466,10 +469,10 @@ export default function ProyectoVentaReservaClient({
         <div className="relative max-h-[90vh] w-full max-w-[520px] overflow-visible rounded-2xl bg-white max-[932px]:max-h-[94dvh] max-[932px]:max-w-none max-[932px]:rounded-t-3xl max-[932px]:rounded-b-none">
           <div className="flex h-[60px] items-center justify-between rounded-t-2xl bg-[#1A1A1A] px-5 text-lg font-semibold text-white"><span>{pasoModal === "exito" ? "Reserva realizada" : "Confirmar reserva"}</span><button type="button" onClick={() => void cerrarModal()} disabled={procesando} className="text-3xl leading-none text-white disabled:opacity-40">×</button></div>
 
-          {pasoModal === "datos" && <form onSubmit={crearRetencion} className="space-y-5 p-6">
+          {pasoModal === "datos" && <form autoComplete="off" onSubmit={crearRetencion} className="space-y-5 p-6">
             <div><h2 className="text-2xl font-bold">Tus datos</h2><p className="mt-2 text-sm text-[#6F665C]">Primero validaremos y apartaremos tus números durante 1 minuto.</p></div>
-            <label className="block text-sm font-semibold">Nombre<input value={firstName} onChange={(e) => setFirstName(e.target.value)} required disabled={procesando} className="mt-2 w-full rounded-xl border border-[#D8CFC3] px-4 py-3 text-base disabled:opacity-50" placeholder="Nombre" /></label>
-            <label className="block text-sm font-semibold">Teléfono<input value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" required disabled={procesando} className="mt-2 w-full rounded-xl border border-[#D8CFC3] px-4 py-3 text-base disabled:opacity-50" placeholder="Ej: 3162426712" /></label>
+            <label className="block text-sm font-semibold">Nombre<input autoComplete="off" value={firstName} onChange={(e) => setFirstName(e.target.value)} required disabled={procesando} className="mt-2 w-full rounded-xl border border-[#D8CFC3] px-4 py-3 text-base disabled:opacity-50" placeholder="Nombre" /></label>
+            <label className="block text-sm font-semibold">Teléfono<input autoComplete="off" value={phone} onChange={(e) => setPhone(e.target.value)} inputMode="tel" required disabled={procesando} className="mt-2 w-full rounded-xl border border-[#D8CFC3] px-4 py-3 text-base disabled:opacity-50" placeholder="Ej: 3162426712" /></label>
             <ColombiaCitySelector value={city} onChange={setCity} disabled={procesando} />
             <button type="submit" disabled={procesando || !datosCompletos} className="w-full rounded-2xl bg-[#E8620A] px-6 py-4 text-lg font-bold text-white disabled:opacity-50">{procesando ? "Validando..." : "Continuar"}</button>
           </form>}

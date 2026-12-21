@@ -1153,3 +1153,7 @@ Base de datos → Descargar CSV. GET privado en boletas/exportar, con sesión y 
 La página base-datos y la ruta administrativa exigen super_admin o empresa_admin. Se reutiliza requireProjectManagerAccess en servidor. Formato en lib/boletas-export.ts y acción en components/DownloadTicketsCsv.tsx. Sin columna direccion_cliente se deja la dirección vacía. Pruebas de permisos, aislamiento y paginación en tests/boletas-export.test.mjs.
 
 Base main e84637d1fffe2892c67381a13e61717eca00ab50. Validación local con dependencias instaladas, 108 pruebas Node con PGlite, TypeScript y build correctos. Se simularon 10.000 boletas, consulta sin dirección, archivo vacío, fallo intermedio y accesos denegados. Sin exportar datos reales. Pendiente verificar el despliegue y la descarga con sesión real.
+
+## 2026-12-21 — PULSE · Nueva reserva
+
+Al abrir otra reserva se vacían nombre, teléfono y ciudad y se desactiva el autocompletado del formulario. Se conservan los números seleccionados. Sin cambios de API ni BD. ProyectoVentaReservaClient y ProyectoVentaReservaLegacyClient. Base main c62de5910ca393dd30e68367f1ee933339fbe360. Pasan tests/reserva-nueva.test.mjs, tests/reservas-contract.test.mjs y tsc --noEmit. Pendiente comprobar despliegue y apertura en producción.
