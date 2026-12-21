@@ -1,5 +1,6 @@
 "use client";
 
+import DownloadTicketsCsv from "@/components/DownloadTicketsCsv";
 import Link from "next/link";
 import { parseCsvBoletas } from "@/lib/boletas-csv";
 import { use, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -242,6 +243,7 @@ export default function BaseDatosProyectoPage({ params }: Props) {
             <button type="button" disabled={loading} onClick={() => void cargar(true)} className="rounded-xl border border-[#1A1A1A] bg-white px-4 py-3 font-semibold disabled:opacity-50">{loading ? "Refrescando..." : "Refrescar"}</button>
             {puedeAdministrar && (
               <>
+                <DownloadTicketsCsv url={`/api/admin/proyectos/${proyectoId}/boletas/exportar`} />
                 <button type="button" onClick={() => fileRef.current?.click()} className="rounded-xl bg-[#E8620A] px-4 py-3 font-semibold text-white">Cargar base de datos manual</button>
                 <input ref={fileRef} type="file" accept=".csv,text/csv" className="hidden" onChange={(e) => e.target.files?.[0] && void cargarCsv(e.target.files[0])} />
               </>

@@ -1145,3 +1145,11 @@ En administración, «Revisar reservas y alertas» consulta los cambios desde la
 
 Se simularon tres números con conflicto total, parcial y pérdida adicional al confirmar. Se verificaron los mensajes y el envío exclusivo de números apartados, sin ventas reales.
 TypeScript y pruebas Node correctos (72 aprobadas). Se probaron ambos formularios de ventas.
+
+## 2026-12-21 · Descarga de boletas por proyecto
+
+Base de datos → Descargar CSV. GET privado en boletas/exportar, con sesión y proyecto de la empresa verificados en servidor. Lectura consolidada por proyecto, una fila por número en orden ascendente, sin filtros de pantalla ni duplicación por sede. Incluye número, nombre, dirección, teléfono y vendedor. Descarga en línea, sin caché ni escrituras. Se consultan lotes sucesivos, por lo que cambios simultáneos de comprador pueden reflejarse en diferentes momentos. Si falla una consulta, se descarta la descarga.
+
+La página base-datos y la ruta administrativa exigen super_admin o empresa_admin. Se reutiliza requireProjectManagerAccess en servidor. Formato en lib/boletas-export.ts y acción en components/DownloadTicketsCsv.tsx. Sin columna direccion_cliente se deja la dirección vacía. Pruebas de permisos, aislamiento y paginación en tests/boletas-export.test.mjs.
+
+Base main e84637d1fffe2892c67381a13e61717eca00ab50. Validación local con dependencias instaladas, 108 pruebas Node con PGlite, TypeScript y build correctos. Se simularon 10.000 boletas, consulta sin dirección, archivo vacío, fallo intermedio y accesos denegados. Sin exportar datos reales. Pendiente verificar el despliegue y la descarga con sesión real.
