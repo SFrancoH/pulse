@@ -1161,3 +1161,7 @@ Al abrir otra reserva se vacían nombre, teléfono y ciudad y se desactiva el au
 ## 2026-12-21 — PULSE · Enlaces y datos de boleta
 
 Reserva de oficina y vendedor con copia de URL absoluta, alternativa por selección y copia manual. Vista por enlace con nombre, ciudad y teléfono completos sin sesión. Se omiten al quedar disponible. Sin cambios de BD. 79 pruebas y tsc correctos. Base 4aaffd25383203c0fcbe8b39bfcd1ba69520847a. Pendiente verificar en producción.
+
+## 2026-12-21 — Base de datos de boletas · Guardado del comprador asignado
+
+La página base-datos y la ruta admin de boletas permiten editar ciudad, verifican la versión de la fila y la asignación y comprueban el resultado de la escritura. Para un comprador en una disponible de vendedor se resuelve Debe, Abonado o Pagado con el precio de proyecto de require-admin. Si ya había datos y sigue disponible, el vendedor puede confirmar el comprador sin reescribirlos. Los cambios pendientes de otras filas se conservan. No se modifican ventas históricas ni webhooks. Pruebas en tests/availability.test.mjs con persistencia simulada y lectura desde la API pública. Suite de Node 85 correctas, 13 omitidas, tsc y git diff --check correctos. Base main 97162bd9c62dd5be4282497fe75dea74e4120823. Pendiente verificación de producción con sesión de vendedor.

@@ -12,12 +12,15 @@ type Boleta = {
   estado: string | null;
   nombre_cliente: string | null;
   telefono_cliente: string | null;
+  ciudad_cliente: string | null;
   email_cliente: string | null;
   valor_pagado: number | null;
   vendedor_nombre: string | null;
   canal: string | null;
   comprobante_url: string | null;
 };
+
+type Fila = Boleta & { updated_at: string | null };
 
 type Props = { params: Promise<{ proyectoId: string }> };
 type Editable = Omit<Boleta, "id" | "numero" | "comprobante_url">;
@@ -41,7 +44,7 @@ function enlaceDeBoleta(valor: string | null): string | null {
 export default function BaseDatosProyectoPage({ params }: Props) {
   const { proyectoId } = use(params);
   const fileRef = useRef<HTMLInputElement | null>(null);
-  const [boletas, setBoletas] = useState<Boleta[]>([]);
+  const [boletas, setBoletas] = useState<Fila[]>([]);
   const [proyectoNombre, setProyectoNombre] = useState("");
   const [role, setRole] = useState("");
   const [loading, setLoading] = useState(true);
@@ -49,7 +52,7 @@ export default function BaseDatosProyectoPage({ params }: Props) {
   const [mensaje, setMensaje] = useState("");
   const [error, setError] = useState("");
   const [seleccionadas, setSeleccionadas] = useState<Set<string>>(new Set());
-  const [ediciones, setEdiciones] = useState<Record<string, Editable>>({});
+  const [ediciones, setEdiciones] = useState<Record<string, Editable & { version: string | null }>>({});
   const [busqueda, setBusqueda] = useState("");
   const [vendedor, setVendedor] = useState("");
   const [estado, setEstado] = useState("");
@@ -58,7 +61,7 @@ export default function BaseDatosProyectoPage({ params }: Props) {
   const [correo, setCorreo] = useState("");
   const [masivo, setMasivo] = useState<Record<string, string>>({});
 
-  const cargar = useCallback(async (mostrarMensaje = false) => {
+  const cargar = useCallback(async (mostrarMensaje = false, guardadas?: string[]) => {
     try {
       setLoading(true);
       setError("");
@@ -72,10 +75,16 @@ export default function BaseDatosProyectoPage({ params }: Props) {
 
       if (!res.ok || !data.success) throw new Error(data.message || "No se pudo cargar la base de datos.");
 
-      setBoletas(data.boletas || []);
+      const nuevas: Fila[] = data.boletas || [];
+      setBoletas(nuevas);
       setProyectoNombre(data.proyecto?.nombre || proyectoId);
       setRole(data.role || "");
-      setEdiciones({});
+      setEdiciones(prev => {
+        if (!guardadas) return {};
+        const pendientes = { ...prev };
+        for (const id of guardadas) delete pendientes[id];
+        return pendientes;
+      });
       setSeleccionadas(new Set());
       if (mostrarMensaje) setMensaje(`Base de datos actualizada. ${data.total ?? data.boletas?.length ?? 0} registros cargados.`);
     } catch (e) {
@@ -115,6 +124,7 @@ export default function BaseDatosProyectoPage({ params }: Props) {
         estado: b.estado,
         nombre_cliente: b.nombre_cliente,
         telefono_cliente: b.telefono_cliente,
+        ciudad_cliente: b.ciudad_cliente,
         email_cliente: b.email_cliente,
         valor_pagado: b.valor_pagado,
         vendedor_nombre: b.vendedor_nombre,
@@ -126,7 +136,7 @@ export default function BaseDatosProyectoPage({ params }: Props) {
   function editar(id: string, campo: keyof Editable, valor: string | number | null) {
     const boleta = boletas.find((item) => item.id === id);
     if (!boleta) return;
-    setEdiciones((prev) => ({ ...prev, [id]: { ...valorFila(boleta), [campo]: valor } }));
+    setEdiciones((prev) => ({ ...prev, [id]: { ...(prev[id] || valorFila(boleta)), version: prev[id] ? prev[id].version : boleta.updated_at, [campo]: valor } }));
   }
 
   async function actualizar(ids: string[], cambios: Record<string, unknown>) {
@@ -139,14 +149,14 @@ export default function BaseDatosProyectoPage({ params }: Props) {
         method: "PATCH",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ids, cambios }),
+        body: JSON.stringify({ ids, cambios, version: ids.length === 1 ? (ediciones[ids[0]] ? ediciones[ids[0]].version : boletas.find(b => b.id === ids[0])?.updated_at) : undefined }),
       });
       const data = await res.json();
 
       if (!res.ok || !data.success) throw new Error(data.message || "No se pudo actualizar.");
 
       setMensaje(`${data.actualizadas || 0} registro(s) actualizado(s).`);
-      await cargar();
+      await cargar(false, ids);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Error desconocido.");
     } finally {
@@ -218,6 +228,7 @@ export default function BaseDatosProyectoPage({ params }: Props) {
     ["estado", "Estado"],
     ["nombre_cliente", "Nombre cliente"],
     ["telefono_cliente", "Teléfono"],
+    ["ciudad_cliente", "Ciudad"],
     ["email_cliente", "Email"],
     ["valor_pagado", "Valor pagado"],
     ["vendedor_nombre", "Vendedor"],
@@ -282,6 +293,7 @@ export default function BaseDatosProyectoPage({ params }: Props) {
           </div>
         )}
 
+        <p className="mb-3 text-sm">Al guardar nombre o teléfono en una boleta disponible asignada a un vendedor, quedará reservada. Si registras un pago, se aplicará el estado correspondiente al monto.</p>
         <div className="overflow-auto rounded-2xl bg-white shadow-sm">
           {loading ? (
             <p className="p-8 text-center">Cargando...</p>
@@ -292,6 +304,7 @@ export default function BaseDatosProyectoPage({ params }: Props) {
                 {filtradas.map((b) => {
                   const valor = valorFila(b);
                   const enlace = enlaceDeBoleta(b.comprobante_url);
+                  const pendiente = esVendedor && b.estado === "Disponible" && Boolean(b.nombre_cliente?.trim() || b.telefono_cliente?.trim());
                   return (
                     <tr key={b.id} className="border-b align-top">
                       <td className="p-2"><input type="checkbox" checked={seleccionadas.has(b.id)} onChange={(e) => setSeleccionadas((prev) => { const next = new Set(prev); if (e.target.checked) next.add(b.id); else next.delete(b.id); return next; })} /></td>
@@ -299,6 +312,7 @@ export default function BaseDatosProyectoPage({ params }: Props) {
                       <td className="p-2"><select value={valor.estado || ""} onChange={(e) => editar(b.id, "estado", e.target.value)} className="w-40 rounded border p-2">{ESTADOS.map((item) => <option key={item}>{item}</option>)}</select></td>
                       <td className="p-2"><input value={valor.nombre_cliente || ""} onChange={(e) => editar(b.id, "nombre_cliente", e.target.value)} className="w-44 rounded border p-2" /></td>
                       <td className="p-2"><input value={valor.telefono_cliente || ""} onChange={(e) => editar(b.id, "telefono_cliente", e.target.value)} className="w-36 rounded border p-2" /></td>
+                      <td className="p-2"><input value={valor.ciudad_cliente || ""} maxLength={120} onChange={(e) => editar(b.id, "ciudad_cliente", e.target.value)} className="w-44 rounded border p-2" /></td>
                       <td className="p-2"><input value={valor.email_cliente || ""} onChange={(e) => editar(b.id, "email_cliente", e.target.value)} className="w-52 rounded border p-2" /></td>
                       <td className="p-2"><input type="number" value={valor.valor_pagado ?? 0} onChange={(e) => editar(b.id, "valor_pagado", Number(e.target.value))} className="w-32 rounded border p-2" /></td>
                       {puedeAdministrar && <td className="p-2"><input value={valor.vendedor_nombre || ""} onChange={(e) => editar(b.id, "vendedor_nombre", e.target.value)} className="w-44 rounded border p-2" /></td>}
@@ -331,11 +345,11 @@ export default function BaseDatosProyectoPage({ params }: Props) {
                           </button>
                           <button
                             type="button"
-                            disabled={!ediciones[b.id] || saving}
-                            onClick={() => void actualizar([b.id], ediciones[b.id])}
+                            disabled={(!ediciones[b.id] && !pendiente) || saving}
+                            onClick={() => void actualizar([b.id], valor)}
                             className="rounded-lg bg-[#E8620A] px-3 py-2 font-semibold text-white disabled:opacity-40"
                           >
-                            Actualizar
+                            {pendiente ? "Confirmar comprador" : "Actualizar"}
                           </button>
                         </div>
                       </td>

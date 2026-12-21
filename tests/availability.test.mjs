@@ -8,7 +8,7 @@ import * as crypto from 'node:crypto';
 
 function load(path, dependencies = {}, globals = {}) {
   const exports = {};
-  const code = ts.transpileModule(fs.readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS } }).outputText;
+  const code = ts.transpileModule(fs.readFileSync(path, 'utf8'), { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
   vm.runInNewContext(code, {
     exports,
     require: (id) => {
@@ -188,4 +188,63 @@ test('Reservas V2 conserva el resultado de la RPC y la notificación GHL de Ofic
   assert.equal(result.expired, false);
   assert.deepEqual(Array.from(result.confirmadas), ['0100']);
   assert.deepEqual(calls, ['pulse_confirmar_reserva', ['empresa', 'proyecto', 'grupo']]);
+});
+
+function editarVendedor(filas, cambios, ids = ["propia"], version) {
+  const { PATCH } = load("app/api/admin/proyectos/[proyectoId]/boletas/route.ts", {
+    "@/lib/supabase-admin": { supabaseAdmin: client(filas) },
+    "@/lib/require-admin": { requireProjectAccess: async () => ({
+      session: { rol:"vendedor", user_id:"seller" },
+      proyecto: { empresa_id:"empresa", precio_boleta:70000 }
+    }) }
+  });
+  return PATCH({ json: async () => ({ ids, cambios, version }) }, { params: { proyectoId:"proyecto" } });
+}
+const propia = { ...base, id:"propia", vendedor_user_id:"seller", vendedor_nombre:"Prueba", canal:"Vendedores", updated_at:"v1" };
+const datos = { nombre_cliente:"Cliente Uno", telefono_cliente:"3000000000", ciudad_cliente:"Santa Rosa de Cabal" };
+for (const [pago, estado] of [[0,"Debe"],[20000,"Abonado"],[70000,"Pagado"]]) {
+  test("El vendedor guarda el comprador y la vista lo muestra en " + estado, async () => {
+    const fila = {...propia};
+    const res = await editarVendedor([fila], {...datos, estado:"Disponible", valor_pagado:pago, vendedor_nombre:"Otro"}, ["propia"], "v1");
+    assert.equal(res.status,200);
+    assert.equal((await res.json()).actualizadas,1);
+    assert.equal(fila.estado,estado);
+    assert.equal(fila.vendedor_nombre,"Prueba");
+    const { datosComprador } = load("lib/boleta-comprador.ts");
+    assert.deepEqual({...datosComprador(fila)},datos);
+  });
+}
+test("No confirma guardados sin filas, con otra asignación, versión o retención", async () => {
+  for (const extra of [{vendedor_user_id:"otro"},{empresa_id:"otra"},{proyecto_id:"otro"},{updated_at:"v2"},{canal:"Reserva temporal"}]) {
+    const fila = {...propia,...extra};
+    assert.equal((await editarVendedor([fila],datos,["propia"],"v1")).status,409);
+    assert.equal(fila.nombre_cliente,null);
+  }
+});
+test("Editar compradores en lote conserva abonos y pagos existentes", async () => {
+  const filas = [{...propia},{...propia,id:"abonada",estado:"Abonado",valor_pagado:30000},{...propia,id:"pagada",estado:"Pagado",valor_pagado:70000}];
+  const res = await editarVendedor(filas,datos,filas.map(f=>f.id));
+  assert.equal(res.status,200);
+  assert.deepEqual(filas.map(f=>[f.estado,f.valor_pagado]),[["Debe",0],["Abonado",30000],["Pagado",70000]]);
+});
+
+test("La URL pública muestra la misma boleta que guardó el vendedor", async () => {
+  const fila = {...propia, numero:"0007"};
+  const db = client([fila,
+    {id:"proyecto", empresa_id:"empresa", precio_boleta:70000, nombre:"Sorteo"},
+    {id:"seller", empresa_id:"empresa", role:"vendedor", nombre:"Vendedor"}
+  ]);
+  const { GET } = load("app/api/public/boleta/route.ts", {
+    "@/lib/supabase-admin":{supabaseAdmin:db},
+    "@/lib/boleta-comprador":load("lib/boleta-comprador.ts")
+  });
+  const consultar = async () => (await (await GET(new Request("https://test/api/public/boleta?id=empresa&proyecto=proyecto&numero=propia"))).json()).boleta;
+  assert.equal((await consultar()).nombre_cliente,null);
+  assert.equal((await editarVendedor([fila],datos)).status,200);
+  const boleta = await consultar();
+  assert.equal(boleta.estado,"Debe");
+  assert.equal(boleta.numero,"0007");
+  for (const [key, value] of Object.entries(datos)) assert.equal(boleta[key],value);
+  assert.equal((await editarVendedor([fila],{ciudad_cliente:"Tuluá"})).status,200);
+  assert.equal((await consultar()).ciudad_cliente,"Tuluá");
 });

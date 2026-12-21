@@ -9,6 +9,7 @@ type ProyectoAdmin = {
   empresa_id: string;
   nombre: string | null;
   slug: string | null;
+  precio_boleta: number | string | null;
 };
 
 function unauthorized(message = "No autorizado.", status = 403) {
@@ -66,7 +67,7 @@ export function canAccessEmpresa(session: AdminSession, empresaId: string) {
 async function getProyecto(proyectoId: string): Promise<ProyectoAdmin | null> {
   const { data, error } = await supabaseAdmin
     .from("proyectos")
-    .select("id,empresa_id,nombre,slug")
+    .select("id,empresa_id,nombre,slug,precio_boleta")
     .eq("id", proyectoId)
     .maybeSingle();
 
