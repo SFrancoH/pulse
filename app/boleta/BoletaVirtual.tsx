@@ -1,10 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { javierTicketUrl, verificationQrOptions } from "@/lib/boleta-qr";
 import styles from "./ticket.module.css";
 
 type Props = {
   empresa?: string;
+  empresaId: string;
+  boletaId: string;
   proyectoId: string;
   proyecto: string;
   poster?: string | null;
@@ -31,18 +34,8 @@ const plantillas = new Map([
   ["z6D7TmXDOdu2At3H4Tqy_gran_combo_dorado", "https://files.leadconnectorhq.com/file/6b241d34bb6d5c7179265e22/gran-combo-dorado-javier-toyotas.png"],
 ]);
 
-function urlPublica() {
-  const actual = new URL(window.location.href);
-  const destino = new URL(actual.pathname, actual.origin);
-  for (const key of ["id", "proyecto", "numero"]) {
-    const value = actual.searchParams.get(key);
-    if (value) destino.searchParams.set(key, value);
-  }
-  return destino.href;
-}
-
 export default function BoletaVirtual(props: Props) {
-  const { empresa, proyecto, proyectoId, numero, precio, pagado, saldo } = props;
+  const { empresaId, boletaId, empresa, proyecto, proyectoId, numero, precio, pagado, saldo } = props;
   const plantilla = plantillas.get(proyectoId);
   const [failed, setFailed] = useState<string[]>([]);
   const flyer = [plantilla, props.poster].find(src => src && !failed.includes(src) && /^https:\/\//i.test(src));
@@ -53,10 +46,14 @@ export default function BoletaVirtual(props: Props) {
   const [codes, setCodes] = useState<{url: string; qr: string; barcodeUrl: string}>();
   useEffect(() => {
     let live = true;
-    const url = urlPublica();
+    const actual = new URL(window.location.pathname, window.location.origin);
+    if (actual.pathname.replace(/\/$/, "") === "/boleta") {
+      actual.search = new URLSearchParams({ id: empresaId, proyecto: proyectoId, numero: boletaId }).toString();
+    }
+    const url = javierTicketUrl(empresaId, proyectoId, boletaId) ?? actual.href;
     async function generar() {
       const [qr, barcodeUrl] = await Promise.all([
-        import("qrcode").then(mod => mod.default.toDataURL(url, { width: 320, margin: 4 })).catch(() => ""),
+        import("qrcode").then(mod => mod.default.toDataURL(url, verificationQrOptions)).catch(() => ""),
         import("bwip-js/browser").then(mod => {
           const svg = mod.default.toSVG({ bcid: "code128", text: numero, scale: 4, height: 11,
             paddingwidth: 10, includetext: true, textxalign: "center", backgroundcolor: "FFFFFF" });
@@ -67,7 +64,7 @@ export default function BoletaVirtual(props: Props) {
     }
     void generar();
     return () => { live = false; };
-  }, [numero, proyectoId]);
+  }, [numero, proyectoId, empresaId, boletaId]);
   const { url, qr, barcodeUrl } = codes ?? { url: "", qr: "", barcodeUrl: "" };
   return (
     <main className={styles.screen}>
@@ -94,7 +91,7 @@ export default function BoletaVirtual(props: Props) {
             <img src={barcodeUrl} alt="" />
           </div>
           </>}
-          {url && <a className={styles.qr} href={url} aria-label="Enlace de verificación de la boleta">
+          {url && <a className={styles.qr} href={url} target="_blank" rel="noopener noreferrer" aria-label="Enlace de verificación de la boleta">
             {qr ? <img src={qr} alt="QR de verificación" /> : <span>Ver boleta</span>}
           </a>}
         </div>
@@ -118,13 +115,13 @@ export default function BoletaVirtual(props: Props) {
             <div><dt>Valor pagado</dt><dd>{currency.format(pagado)}</dd></div>
             <div><dt>Saldo pendiente</dt><dd>{saldo == null ? "—" : currency.format(saldo)}</dd></div>
           </dl>
-          {qr && (
-            <details className={styles.mobileQr}>
-              <summary>Ampliar QR de verificación</summary>
-              <a href={url} aria-label="Enlace de verificación de la boleta">
-                <img src={qr} alt="QR de verificación ampliado" width={320} height={320} />
+          {url && (
+            <div className={styles.verification}>
+              <a href={url} target="_blank" rel="noopener noreferrer">
+                {qr && <img src={qr} alt="QR de verificación ampliado" width={342} height={342} />}
+                <span>Abrir boleta para verificar</span>
               </a>
-            </details>
+            </div>
           )}
         </section>
       </article>

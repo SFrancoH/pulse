@@ -14,7 +14,7 @@ function render(props) {
     jsx: ts.JsxEmit.ReactJSX, esModuleInterop: true,
   }});
   const exports = {};
-  const load = name => name.endsWith(".css") ? {} : require(name);
+  const load = name => name.endsWith(".css") || name === "@/lib/boleta-qr" ? {} : require(name);
   new Function("require", "exports", outputText)(load, exports);
   return renderToStaticMarkup(createElement(exports.default, {
     proyectoId: "demo", proyecto: "Sorteo de prueba", estado: "Abonado",

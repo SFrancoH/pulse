@@ -1,3 +1,4 @@
+import { javierTicketUrl } from "@/lib/boleta-qr";
 import JSZip from "jszip";
 import QRCode from "qrcode";
 import sharp from "sharp";
@@ -13,6 +14,7 @@ type Boleta = {
   id: string;
   numero: string;
   proyecto_id: string;
+  empresa_id: string;
 };
 
 const BASE_URL = process.env.NEXT_PUBLIC_APP_URL || "https://pulse-sand-omega.vercel.app";
@@ -34,7 +36,7 @@ async function cargarBoletas(proyectoId: string, desde: number, hasta: number) {
 
   const { data, error } = await supabaseAdmin
     .from("boletas")
-    .select("id,numero,proyecto_id")
+    .select("id,numero,proyecto_id,empresa_id")
     .eq("proyecto_id", proyectoId)
     .gte("numero", desdeTexto)
     .lte("numero", hastaTexto)
@@ -45,12 +47,15 @@ async function cargarBoletas(proyectoId: string, desde: number, hasta: number) {
   return (data || []) as Boleta[];
 }
 
+const escapeXml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+
 async function crearImagenQR(boleta: Boleta) {
-  const verificacionUrl = `${BASE_URL}/boleta/${boleta.id}`;
+  const verificacionUrl = javierTicketUrl(boleta.empresa_id, boleta.proyecto_id, boleta.id)
+    ?? `${BASE_URL}/boleta/${boleta.id}`;
   const qrPng = await QRCode.toBuffer(verificacionUrl, {
     type: "png",
     width: 900,
-    margin: 2,
+    margin: 4,
     errorCorrectionLevel: "M",
   });
 
@@ -59,7 +64,9 @@ async function crearImagenQR(boleta: Boleta) {
       <rect width="1200" height="1500" fill="#ffffff"/>
       <text x="600" y="120" text-anchor="middle" font-family="Arial" font-size="64" font-weight="700" fill="#111111">BOLETA ${boleta.numero}</text>
       <text x="600" y="195" text-anchor="middle" font-family="Arial" font-size="32" fill="#444444">Escanea para verificar estado</text>
-      <text x="600" y="1395" text-anchor="middle" font-family="Arial" font-size="26" fill="#555555">${verificacionUrl}</text>
+      ${(verificacionUrl.match(/.{1,80}/g) || []).map((line, i) =>
+        `<text x="600" y="${1320 + i * 32}" text-anchor="middle" font-family="monospace" font-size="21" fill="#555555">${escapeXml(line)}</text>`
+      ).join("")}
     </svg>
   `;
 

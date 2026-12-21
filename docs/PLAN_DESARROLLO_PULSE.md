@@ -1165,3 +1165,7 @@ Reserva de oficina y vendedor con copia de URL absoluta, alternativa por selecci
 ## 2026-12-21 — Base de datos de boletas · Guardado del comprador asignado
 
 La página base-datos y la ruta admin de boletas permiten editar ciudad, verifican la versión de la fila y la asignación y comprueban el resultado de la escritura. Para un comprador en una disponible de vendedor se resuelve Debe, Abonado o Pagado con el precio de proyecto de require-admin. Si ya había datos y sigue disponible, el vendedor puede confirmar el comprador sin reescribirlos. Los cambios pendientes de otras filas se conservan. No se modifican ventas históricas ni webhooks. Pruebas en tests/availability.test.mjs con persistencia simulada y lectura desde la API pública. Suite de Node 85 correctas, 13 omitidas, tsc y git diff --check correctos. Base main 97162bd9c62dd5be4282497fe75dea74e4120823. Pendiente verificación de producción con sesión de vendedor.
+
+## 2026-12-21 — PULSE · QR de verificación
+
+La vista y los ZIP de Javier Toyotas usan https://javiertoyotas.com/boleta con los identificadores originales de empresa, proyecto y boleta. El QR del afiche es mayor y se añade una versión ampliada visible en el resumen. Se conserva la ruta propia para otras empresas. 87 pruebas correctas, 13 omitidas, tsc y git diff --check correctos. Decodificación con ZXing de QR en 8 configuraciones de pantalla (ambos tamaños) y prueba de ZIP. Pendiente verificación con cámara física. Base main f6841bbefaa5e0c88743217d88e40e215edecb7b.

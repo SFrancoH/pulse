@@ -48,7 +48,7 @@ export default async function BoletaPage({ params }: PageProps) {
   const pagado = Number(boleta.valor_pagado || 0);
   const precio = proyecto?.precio_boleta == null ? null : Number(proyecto.precio_boleta);
   return (
-    <BoletaVirtual key={boletaId} empresa={empresa?.nombre} proyectoId={boleta.proyecto_id}
+    <BoletaVirtual key={boletaId} empresaId={boleta.empresa_id} boletaId={boleta.id} empresa={empresa?.nombre} proyectoId={boleta.proyecto_id}
       proyecto={proyecto?.nombre || boleta.proyecto_id} poster={proyecto?.flyer_url}
       numero={boleta.numero} estado={boleta.estado || "Desconocido"}
       nombre={comprador.nombre_cliente} ciudad={comprador.ciudad_cliente} telefono={comprador.telefono_cliente}

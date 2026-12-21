@@ -53,7 +53,7 @@ function Consulta({ params }: { params: Pick<URLSearchParams, "get"> }) {
 
   const { boleta, proyecto, vendedor } = data;
   return (
-    <BoletaVirtual proyectoId={params.get("proyecto") || ""}
+    <BoletaVirtual empresaId={params.get("id") || ""} boletaId={params.get("numero") || ""} proyectoId={params.get("proyecto") || ""}
       proyecto={proyecto.nombre} poster={proyecto.flyer_url} numero={boleta.numero}
       estado={boleta.estado} nombre={boleta.nombre_cliente} ciudad={boleta.ciudad_cliente} telefono={boleta.telefono_cliente}
       vendedor={vendedor?.nombre} contacto={vendedor?.telefono} precio={proyecto.precio_boleta}
