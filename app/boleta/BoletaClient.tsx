@@ -8,7 +8,7 @@ type BoletaResponse = {
   success: boolean;
   message?: string;
   proyecto?: { nombre: string; flyer_url?: string | null; precio_boleta: number };
-  boleta?: { numero: string; estado: string; disponible: boolean; nombre_cliente?: string | null; telefono_cliente?: string | null; valor_pagado: number; saldo_pendiente: number };
+  boleta?: { numero: string; estado: string; disponible: boolean; nombre_cliente?: string | null; ciudad_cliente?: string | null; telefono_cliente?: string | null; valor_pagado: number; saldo_pendiente: number };
   vendedor?: { nombre: string; telefono?: string | null } | null;
 };
 
@@ -55,7 +55,7 @@ function Consulta({ params }: { params: Pick<URLSearchParams, "get"> }) {
   return (
     <BoletaVirtual proyectoId={params.get("proyecto") || ""}
       proyecto={proyecto.nombre} poster={proyecto.flyer_url} numero={boleta.numero}
-      estado={boleta.estado} nombre={boleta.nombre_cliente} telefono={boleta.telefono_cliente}
+      estado={boleta.estado} nombre={boleta.nombre_cliente} ciudad={boleta.ciudad_cliente} telefono={boleta.telefono_cliente}
       vendedor={vendedor?.nombre} contacto={vendedor?.telefono} precio={proyecto.precio_boleta}
       pagado={boleta.valor_pagado} saldo={boleta.saldo_pendiente} />
   );

@@ -63,7 +63,7 @@ test("la base de datos ofrece ver y copiar URL auténtica por boleta antes de ac
  assert.match(ui,/comprobante_url: string \| null/);
  assert.match(ui,/Omit<Boleta, "id" \| "numero" \| "comprobante_url">/);
  assert.match(ui,/enlaceDeBoleta\(b\.comprobante_url\)/);
- assert.match(ui,/navigator\.clipboard\.writeText\(enlace\)/);
+ assert.match(ui,/copiarEnlaceBoleta\(enlace\)/);
  assert.match(ui,/target="_blank"/);
  assert.match(ui,/rel="noopener noreferrer"/);
  assert.match(ui,/disabled=\{!enlace\}/);

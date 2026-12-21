@@ -11,6 +11,7 @@ type Props = {
   numero: string;
   estado: string;
   nombre?: string | null;
+  ciudad?: string | null;
   telefono?: string | null;
   vendedor?: string | null;
   contacto?: string | null;
@@ -46,7 +47,7 @@ export default function BoletaVirtual(props: Props) {
   const [failed, setFailed] = useState<string[]>([]);
   const flyer = [plantilla, props.poster].find(src => src && !failed.includes(src) && /^https:\/\//i.test(src));
   const seller = props.vendedor || "Oficina";
-  const buyer = { name: props.nombre?.trim(), phone: props.telefono?.trim() };
+  const buyer = { city: props.ciudad?.trim(), name: props.nombre?.trim(), phone: props.telefono?.trim() };
   const contacto = props.contacto?.replace(/\D/g, "");
   const estado = estados[props.estado.toLowerCase()] ?? props.estado;
   const [codes, setCodes] = useState<{url: string; qr: string; barcodeUrl: string}>();
@@ -81,6 +82,7 @@ export default function BoletaVirtual(props: Props) {
             className={flyer === plantilla ? styles.flyer : styles.poster}
             onError={() => setFailed(list => [...list, flyer])} />}
           <div className={styles.name} aria-hidden="true">{buyer.name || "—"}</div>
+          <div className={styles.city} aria-hidden="true">{buyer.city || "—"}</div>
           <div className={styles.phone} aria-hidden="true">{buyer.phone || "—"}</div>
           <div className={styles.seller} aria-hidden="true">{seller}</div>
           <div className={styles.number} aria-hidden="true">{numero}</div>
@@ -108,6 +110,7 @@ export default function BoletaVirtual(props: Props) {
           <dl>
             <div><dt>Comprador</dt><dd>{buyer.name || "—"}</dd></div>
             <div><dt>Valor de la boleta</dt><dd>{precio == null ? "—" : currency.format(precio)}</dd></div>
+            <div><dt>Ciudad</dt><dd>{buyer.city || "—"}</dd></div>
             <div><dt>Teléfono</dt><dd>{buyer.phone || "—"}</dd></div>
             <div><dt>Vendedor</dt><dd>{seller}
               {contacto && <><br /><a href={"https://wa.me/" + contacto} target="_blank" rel="noreferrer">WhatsApp · {props.contacto}</a></>}

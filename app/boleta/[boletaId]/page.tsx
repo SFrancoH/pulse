@@ -2,6 +2,9 @@ import { datosComprador } from "@/lib/boleta-comprador";
 import BoletaVirtual from "../BoletaVirtual";
 import { supabaseAdmin } from "@/lib/supabase-admin";
 
+export const dynamic = "force-dynamic";
+export const metadata = { robots: { index: false, follow: false }, referrer: "no-referrer" as const };
+
 type PageProps = {
   params: Promise<{
     boletaId: string;
@@ -13,7 +16,7 @@ export default async function BoletaPage({ params }: PageProps) {
 
   const { data: boleta, error } = await supabaseAdmin
     .from("boletas")
-    .select("id,empresa_id,proyecto_id,numero,estado,nombre_cliente,telefono_cliente,valor_pagado,vendedor_nombre,vendedor_user_id")
+    .select("id,empresa_id,proyecto_id,numero,estado,nombre_cliente,telefono_cliente,ciudad_cliente,valor_pagado,vendedor_nombre,vendedor_user_id")
     .eq("id", boletaId)
     .single();
 
@@ -41,14 +44,14 @@ export default async function BoletaPage({ params }: PageProps) {
     .eq("empresa_id", boleta.empresa_id)
     .maybeSingle();
 
-  const comprador = await datosComprador(boleta);
+  const comprador = datosComprador(boleta);
   const pagado = Number(boleta.valor_pagado || 0);
   const precio = proyecto?.precio_boleta == null ? null : Number(proyecto.precio_boleta);
   return (
     <BoletaVirtual key={boletaId} empresa={empresa?.nombre} proyectoId={boleta.proyecto_id}
       proyecto={proyecto?.nombre || boleta.proyecto_id} poster={proyecto?.flyer_url}
       numero={boleta.numero} estado={boleta.estado || "Desconocido"}
-      nombre={comprador.nombre_cliente} telefono={comprador.telefono_cliente}
+      nombre={comprador.nombre_cliente} ciudad={comprador.ciudad_cliente} telefono={comprador.telefono_cliente}
       vendedor={boleta.vendedor_nombre} precio={precio} pagado={pagado}
       saldo={precio == null ? null : Math.max(0, precio - pagado)} />
   );

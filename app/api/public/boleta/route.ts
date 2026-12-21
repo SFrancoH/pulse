@@ -18,7 +18,7 @@ export async function GET(req: Request) {
 
     const { data: boleta, error: boletaError } = await supabaseAdmin
       .from("boletas")
-      .select("id,numero,estado,nombre_cliente,telefono_cliente,valor_pagado,vendedor_nombre,vendedor_user_id,empresa_id,proyecto_id")
+      .select("id,numero,estado,nombre_cliente,telefono_cliente,ciudad_cliente,valor_pagado,vendedor_nombre,vendedor_user_id,empresa_id,proyecto_id")
       .eq("id", boletaId)
       .eq("empresa_id", empresaId)
       .eq("proyecto_id", proyectoId)
@@ -70,7 +70,7 @@ export async function GET(req: Request) {
         numero: boleta.numero,
         estado: boleta.estado,
         disponible: String(boleta.estado || "").toLowerCase() === "disponible",
-        ...await datosComprador(boleta),
+        ...datosComprador(boleta),
         valor_pagado: valorPagado,
         saldo_pendiente: Math.max(precioBoleta - valorPagado, 0),
       },

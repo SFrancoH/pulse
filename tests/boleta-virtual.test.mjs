@@ -46,25 +46,13 @@ test("El fondo de la consulta pública usa el tono de papel de PULSE", () => {
   assert.match(css, /--pulse-paper:\s*#f2ede4;/i);
 });
 
-test("Los datos completos se entregan solo a la empresa autorizada o al vendedor asignado", async () => {
-  const src = readFileSync("lib/boleta-comprador.ts", "utf8");
-  const { outputText } = ts.transpileModule(src, { compilerOptions: {
-    module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022,
-  }});
-  const mod = {};
-  let session = null;
-  new Function("require", "exports", outputText)(() => ({getCurrentAdminSession: async () => session}), mod);
-  const ticket = {empresa_id:"a", vendedor_user_id:"1", nombre_cliente:"Cliente Ejemplo", telefono_cliente:"3000001234"};
-  for (session of [null,{rol:"empresa_admin",empresa_id:"b"},{rol:"vendedor",empresa_id:"a",user_id:"2"}]) {
-    const data = await mod.datosComprador(ticket);
-    assert.equal(data.nombre_cliente, "C… E…");
-    assert.equal(data.telefono_cliente, "•••• 1234");
-  }
-  for (session of [{rol:"empresa_admin",empresa_id:"a"},{rol:"vendedor",empresa_id:"a",user_id:"1"}]) {
-    const data = await mod.datosComprador(ticket);
-    const html = render({nombre:data.nombre_cliente,telefono:data.telefono_cliente});
-    assert.match(html,/Cliente Ejemplo/);
-    assert.match(html,/3000001234/);
-    assert.doesNotMatch(html,/Dirección/);
+test("Boleta de oficina y vendedor con comprador completo", async () => {
+  const { datosComprador } = await import("../lib/boleta-comprador.ts");
+  for (const vendedor of ["Oficina", "Vendedor"]) {
+    const ticket = {estado:"Debe", vendedor_nombre:vendedor, nombre_cliente:"Cliente Ejemplo", telefono_cliente:"+57 3000001234", ciudad_cliente:"Santa Rosa de Cabal"};
+    const data = datosComprador(ticket);
+    const html = render({nombre:data.nombre_cliente, telefono:data.telefono_cliente, ciudad:data.ciudad_cliente, vendedor});
+    for (const field of [ticket.nombre_cliente,ticket.telefono_cliente,ticket.ciudad_cliente]) assert.ok(html.includes(field));
+    assert.ok(Object.values(datosComprador({...ticket, estado:"Disponible"})).every(v => v === null));
   }
 });

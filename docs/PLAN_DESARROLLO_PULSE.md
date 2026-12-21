@@ -1157,3 +1157,7 @@ Base main e84637d1fffe2892c67381a13e61717eca00ab50. Validación local con depend
 ## 2026-12-21 — PULSE · Nueva reserva
 
 Al abrir otra reserva se vacían nombre, teléfono y ciudad y se desactiva el autocompletado del formulario. Se conservan los números seleccionados. Sin cambios de API ni BD. ProyectoVentaReservaClient y ProyectoVentaReservaLegacyClient. Base main c62de5910ca393dd30e68367f1ee933339fbe360. Pasan tests/reserva-nueva.test.mjs, tests/reservas-contract.test.mjs y tsc --noEmit. Pendiente comprobar despliegue y apertura en producción.
+
+## 2026-12-21 — PULSE · Enlaces y datos de boleta
+
+Reserva de oficina y vendedor con copia de URL absoluta, alternativa por selección y copia manual. Vista por enlace con nombre, ciudad y teléfono completos sin sesión. Se omiten al quedar disponible. Sin cambios de BD. 79 pruebas y tsc correctos. Base 4aaffd25383203c0fcbe8b39bfcd1ba69520847a. Pendiente verificar en producción.

@@ -1,5 +1,6 @@
 "use client";
 
+import { copiarEnlaceBoleta } from "@/lib/copiar-boleta";
 import DownloadTicketsCsv from "@/components/DownloadTicketsCsv";
 import Link from "next/link";
 import { parseCsvBoletas } from "@/lib/boletas-csv";
@@ -157,7 +158,7 @@ export default function BaseDatosProyectoPage({ params }: Props) {
     const enlace = enlaceDeBoleta(boleta.comprobante_url);
     if (!enlace) return;
     try {
-      await navigator.clipboard.writeText(enlace);
+      if (!await copiarEnlaceBoleta(enlace)) return;
       setError("");
       setMensaje(`Enlace de la boleta ${boleta.numero} copiado.`);
     } catch {

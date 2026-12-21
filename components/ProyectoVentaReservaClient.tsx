@@ -1,5 +1,6 @@
 "use client";
 
+import { copiarEnlaceBoleta } from "@/lib/copiar-boleta";
 import { useEffect, useMemo, useState } from "react";
 import ColombiaCitySelector from "@/components/ColombiaCitySelector";
 
@@ -502,7 +503,7 @@ export default function ProyectoVentaReservaClient({
                 <div className="flex items-center justify-between gap-2"><p className="font-bold">Boleta N.º {boleta.numero}</p><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-800">Debe</span></div>
                 {boleta.comprobante_url ? <div className="mt-3 grid grid-cols-2 gap-2">
                   <a href={boleta.comprobante_url} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-[#1A1A1A] bg-white px-3 py-3 text-center text-sm font-semibold">Ver boleta</a>
-                  <button type="button" onClick={async()=>{try{await navigator.clipboard.writeText(boleta.comprobante_url||"");mostrarToast("Enlace de boleta copiado.");}catch{mostrarToast("No fue posible copiar el enlace.");}}} className="rounded-xl bg-[#1A1A1A] px-3 py-3 text-sm font-semibold text-white">Copiar boleta virtual</button>
+                  <button type="button" onClick={async()=>{try{if(await copiarEnlaceBoleta(boleta.comprobante_url||"")) mostrarToast("Enlace de boleta copiado.");}catch{mostrarToast("No fue posible copiar el enlace.");}}} className="rounded-xl bg-[#1A1A1A] px-3 py-3 text-sm font-semibold text-white">Copiar boleta virtual</button>
                 </div> : <p className="mt-3 text-sm text-[#9A342F]">Enlace de boleta no disponible.</p>}
               </div>
             ))}

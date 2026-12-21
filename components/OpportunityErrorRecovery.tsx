@@ -1,5 +1,6 @@
 "use client";
 
+import { copiarEnlaceBoleta } from "@/lib/copiar-boleta";
 import { useCallback, useEffect, useState } from "react";
 
 type Alerta={
@@ -34,7 +35,7 @@ export default function OpportunityErrorRecovery({proyectoId}:Props){
 
  const actual=alertas.find(a=>a.id===seleccionada)||null;
  async function copiar(value:string){
-  try{await navigator.clipboard.writeText(value);setMensaje("Datos copiados.");setError("");}
+  try{if(value===actual?.comprobante_url){if(!await copiarEnlaceBoleta(value))return;}else await navigator.clipboard.writeText(value);setMensaje("Datos copiados.");setError("");}
   catch{setError("No fue posible copiar los datos.");}
  }
  function textoDatos(a:Alerta){
