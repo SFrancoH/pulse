@@ -135,9 +135,9 @@ export default function ProyectoVentaReservaClient({
   }, [modalAbierto, pasoModal, holdToken, reservadasTemporales.length]);
 
   useEffect(() => {
-    if (pasoModal !== "confirmacion" || segundos !== 0 || !holdToken) return;
+    if (procesando || pasoModal !== "confirmacion" || segundos !== 0 || !holdToken) return;
     void cancelarRetencion(true);
-  }, [segundos, pasoModal, holdToken]);
+  }, [segundos, pasoModal, holdToken, procesando]);
 
   function mostrarToast(mensaje: string) {
     setToast(mensaje);
@@ -148,56 +148,6 @@ export default function ProyectoVentaReservaClient({
   const enModoBusqueda = resultados !== null;
   const boletasVisibles = resultados ?? boletasPagina;
 
-  const consultaActual = tipoResultado === "exacto"
-    ? `numero=${encodeURIComponent(normalizarNumero(busqueda))}`
-    : tipoResultado === "contiene"
-      ? `contiene=${encodeURIComponent(normalizarContiene(busquedaContiene))}`
-      : tipoResultado === "suerte" && resultados?.[0]
-        ? `numero=${encodeURIComponent(resultados[0].numero)}`
-        : `page=${pagina}`;
-  const refrescarBusqueda = resultados !== null;
-
-  useEffect(() => {
-    if (!endpoint || modalAbierto || cargandoPagina) return;
-    let activo = true;
-    let consultando = false;
-    async function actualizar() {
-      if (document.visibilityState === "hidden" || consultando) return;
-      consultando = true;
-      try {
-        const response = await fetch(`${endpoint}?${consultaActual}`, { cache: "no-store" });
-        const data = (await response.json()) as BoletasResponse;
-        if (!activo || !data.success) return;
-        const disponibles = data.boletas || [];
-        if (refrescarBusqueda) {
-          setResultados(disponibles);
-          setAvisoOficina(data.search_status === "office");
-        } else {
-          // Remove occupied numbers immediately, retaining the order of surviving tickets.
-          setBoletasPagina((anteriores) => {
-            const ids = new Set(disponibles.map((boleta) => boleta.id));
-            const existentes = anteriores.filter((boleta) => ids.has(boleta.id));
-            const previos = new Set(existentes.map((boleta) => boleta.id));
-            return [...existentes, ...disponibles.filter((boleta) => !previos.has(boleta.id))];
-          });
-          setTotalDisponibles(Number(data.total ?? disponibles.length));
-        }
-      } catch {
-        // A failed refresh does not replace the last successful result.
-      } finally {
-        consultando = false;
-      }
-    }
-    const timer = window.setInterval(() => void actualizar(), 15000);
-    window.addEventListener("focus", actualizar);
-    document.addEventListener("visibilitychange", actualizar);
-    return () => {
-      activo = false;
-      window.clearInterval(timer);
-      window.removeEventListener("focus", actualizar);
-      document.removeEventListener("visibilitychange", actualizar);
-    };
-  }, [endpoint, consultaActual, refrescarBusqueda, modalAbierto, cargandoPagina]);
 
   const datosCompletos = Boolean(firstName.trim() && phone.trim() && city.trim());
 
@@ -211,6 +161,11 @@ export default function ProyectoVentaReservaClient({
   }, [boletasPagina.length, busquedaContiene, pagina, resultados, tipoResultado, totalDisponibles]);
 
   async function refrescarDisponibles() {
+    // Quitar los números ya resueltos incluso si falla la recarga.
+    const ocupados = new Set([...noDisponibles, ...reservadasTemporales]);
+    setSeleccionados([]);
+    setBoletasPagina(prev => prev.filter(b => !ocupados.has(b.numero)));
+    setResultados(prev => prev?.filter(b => !ocupados.has(b.numero)) ?? null);
     if (!endpoint) return;
     try {
       const res = await fetch(`${endpoint}?page=0`, { cache: "no-store" });
@@ -222,9 +177,12 @@ export default function ProyectoVentaReservaClient({
         setResultados(null);
         setTipoResultado(null);
         setSeleccionados([]);
+        setAvisoOficina(false);
+      } else {
+        mostrarToast("No se pudo actualizar la lista. Vuelve a buscar el número.");
       }
     } catch {
-      // La siguiente interacción vuelve a consultar.
+      mostrarToast("No se pudo actualizar la lista. Vuelve a buscar el número.");
     }
   }
 
@@ -342,10 +300,17 @@ export default function ProyectoVentaReservaClient({
         body: JSON.stringify({ action: "hold", numeros: seleccionados, first_name: firstName.trim(), phone: normalizarTelefono(phone), city: city.trim() }),
       });
       const data = (await res.json()) as ReservaResponse;
-      if (!res.ok || !data.success) throw new Error(data.message || "No se pudo comprobar la disponibilidad.");
-      setReservadasTemporales(data.reservadas || []);
-      setNoDisponibles(data.noDisponibles || []);
-      setHoldToken(data.holdToken || "");
+      // Core responde 409 cuando no queda ninguna. PULSE devuelve un lote vacío con éxito.
+      const agotadas = res.status === 409 && Array.isArray(data.reservadas)
+        && !data.reservadas.length && Array.isArray(data.noDisponibles);
+      if ((!res.ok || !data.success) && !agotadas) throw new Error(data.message || "No se pudo comprobar la disponibilidad.");
+      if (!Array.isArray(data.reservadas) || (data.reservadas.length && !data.holdToken)) {
+        throw new Error("No se pudo verificar el apartado. Inténtalo nuevamente.");
+      }
+      const apartadas = data.reservadas;
+      setReservadasTemporales(apartadas);
+      setNoDisponibles(seleccionados.filter(n => !apartadas.includes(n)));
+      setHoldToken(apartadas.length ? data.holdToken! : "");
       setSegundos(60);
       setPasoModal("confirmacion");
     } catch (error) {
@@ -391,17 +356,26 @@ export default function ProyectoVentaReservaClient({
         body: JSON.stringify({ action: "confirm", numeros: reservadasTemporales, hold_token: holdToken }),
       });
       const data = (await res.json()) as ReservaResponse;
-      if (data.code === "RESERVA_EXPIRADA" || !data.success) {
+      if (data.code === "RESERVA_EXPIRADA" || (!data.success && res.status === 409)) {
         setPasoModal("expirada");
         setHoldToken("");
         setReservadasTemporales([]);
         await refrescarDisponibles();
         return;
       }
-      const confirmadas = data.confirmadas || [];
-      if (!confirmadas.length) throw new Error("No fue posible confirmar los números reservados.");
+      if (!res.ok || !data.success || !Array.isArray(data.confirmadas)) {
+        throw new Error("No pudimos verificar la confirmación. Revisa el estado antes de repetirla.");
+      }
+      const confirmadas = data.confirmadas;
+      setNoDisponibles(seleccionados.filter(n => !confirmadas.includes(n)));
+      if (!confirmadas.length) {
+        setHoldToken("");
+        setReservadasTemporales([]);
+        return;
+      }
       setReservadasTemporales(confirmadas);
       setSeleccionados(confirmadas);
+      window.dispatchEvent(new Event("pulse:consultar-pendientes"));
       setHoldToken("");
       setConfirmadasDetalle(data.confirmadas_detalle || []);
       setPasoModal("exito");
@@ -412,8 +386,26 @@ export default function ProyectoVentaReservaClient({
     }
   }
 
+  const resumenReserva = (
+    <div role="status" className="space-y-2 text-center">
+      <p className="font-bold text-green-800">Reservados para ti</p>
+      <p className="text-xl font-bold">{reservadasTemporales.join(" · ")}</p>
+      {noDisponibles.length > 0 && <p className="rounded-xl bg-red-50 p-3 text-red-800">
+        No se reservaron para ti <strong>{noDisponibles.join(" · ")}</strong>
+      </p>}
+    </div>
+  );
+
   async function cerrarModal() {
     if (procesando) return;
+    if (pasoModal === "confirmacion" && !reservadasTemporales.length) {
+      setProcesando(true);
+      setSeleccionados([]);
+      await refrescarDisponibles();
+      setProcesando(false);
+      setModalAbierto(false);
+      return;
+    }
     if (pasoModal === "confirmacion" && holdToken) {
       await cancelarRetencion(false);
       return;
@@ -482,17 +474,26 @@ export default function ProyectoVentaReservaClient({
             <button type="submit" disabled={procesando || !datosCompletos} className="w-full rounded-2xl bg-[#E8620A] px-6 py-4 text-lg font-bold text-white disabled:opacity-50">{procesando ? "Validando..." : "Continuar"}</button>
           </form>}
 
-          {pasoModal === "confirmacion" && <div className="space-y-5 p-6">
-            <div><h2 className="text-3xl font-bold">Confirma tu reserva</h2><p className="mt-3 text-[#6F665C]">Podemos reservar el:</p>{reservadasTemporales.length ? <p className="mt-2 text-2xl font-bold">{reservadasTemporales.join(" · ")}</p> : <p className="mt-2 font-bold text-red-700">Ninguno de los números seleccionados continúa disponible.</p>}</div>
-            {noDisponibles.length > 0 && <div className="rounded-2xl bg-red-50 p-4 text-red-800">El <strong>😞 {noDisponibles.join(" · ")}</strong> {noDisponibles.length === 1 ? "lo acaba" : "los acaba"} de reservar otro usuario en este momento.</div>}
-            {reservadasTemporales.length > 0 && <><p className="text-lg">¿Deseas continuar con los números disponibles?</p><div className="rounded-2xl border border-[#E0D9CE] bg-[#F7F4EF] p-4 text-center"><p className="text-sm uppercase tracking-[2px] text-[#7A7066]">Tiempo restante</p><p className="mt-1 text-3xl font-bold">00:{String(segundos).padStart(2, "0")}</p></div><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => void cancelarRetencion(false)} disabled={procesando} className="rounded-2xl border border-[#1A1A1A] px-5 py-4 font-bold disabled:opacity-50">Cancelar</button><button type="button" onClick={() => void confirmarRetencion()} disabled={procesando} className="rounded-2xl bg-[#E8620A] px-5 py-4 font-bold text-white disabled:opacity-50">{procesando ? "Confirmando..." : "Continuar"}</button></div></>}
-            {!reservadasTemporales.length && <button type="button" onClick={() => { setModalAbierto(false); void refrescarDisponibles(); }} className="w-full rounded-2xl bg-[#1A1A1A] px-5 py-4 font-bold text-white">Seleccionar otros números</button>}
+          {pasoModal === "confirmacion" && <div className="max-h-[calc(90dvh-60px)] overflow-y-auto space-y-5 p-6">
+            <h2 className="text-3xl font-bold">{reservadasTemporales.length ? "Confirma tu reserva" :
+              noDisponibles.length === 1 ? "Este número ya no está disponible" : "Estos números ya no están disponibles"}</h2>
+            {reservadasTemporales.length > 0 && <div>
+              <p>Apartados temporalmente para ti</p>
+              <strong className="text-2xl">{reservadasTemporales.join(" · ")}</strong>
+            </div>}
+            {noDisponibles.length > 0 && <div role="alert" className="rounded-2xl bg-red-50 p-4 text-red-800">
+              <p>No disponibles para esta reserva</p>
+              <strong>{noDisponibles.join(" · ")}</strong>
+            </div>}
+            {reservadasTemporales.length > 0 && <><p className="text-lg">¿Deseas continuar con los números disponibles?</p><div className="rounded-2xl border border-[#E0D9CE] bg-[#F7F4EF] p-4 text-center"><p className="text-sm uppercase tracking-[2px] text-[#7A7066]">Tiempo restante</p><p className="mt-1 text-3xl font-bold">{segundos === 60 ? "01:00" : "00:" + String(segundos).padStart(2, "0")}</p></div><div className="grid grid-cols-2 gap-3"><button type="button" onClick={() => void cancelarRetencion(false)} disabled={procesando} className="rounded-2xl border border-[#1A1A1A] px-5 py-4 font-bold disabled:opacity-50">Cancelar</button><button type="button" onClick={() => void confirmarRetencion()} disabled={procesando} className="rounded-2xl bg-[#E8620A] px-5 py-4 font-bold text-white disabled:opacity-50">{procesando ? "Confirmando..." : "Continuar"}</button></div></>}
+            {!reservadasTemporales.length && <button type="button" onClick={() => void cerrarModal()} disabled={procesando} className="w-full rounded-2xl bg-[#1A1A1A] px-5 py-4 font-bold text-white">Aceptar</button>}
           </div>}
 
           {pasoModal === "expirada" && <div className="space-y-5 p-6 text-center"><div className="text-5xl">⌛</div><h2 className="text-3xl font-bold">El tiempo de reserva terminó</h2><p className="text-[#6F665C]">Los números apartados fueron liberados nuevamente. Selecciona los que quieras e inténtalo otra vez.</p><button type="button" onClick={() => setModalAbierto(false)} className="w-full rounded-2xl bg-[#E8620A] px-5 py-4 font-bold text-white">Volver a seleccionar</button></div>}
 
           {pasoModal === "exito" && <div className="max-h-[calc(90dvh-60px)] space-y-4 overflow-y-auto p-5">
-            <div className="text-center"><div className="text-5xl text-green-600">✓</div><h2 className="mt-2 text-2xl font-bold">¡Reserva realizada correctamente!</h2><p className="mt-2 text-sm text-[#6F665C]">La reserva se registró correctamente y los datos del cliente quedaron guardados.</p><p className="mt-2 font-semibold">{firstName.trim()}</p></div>
+            <div className="text-center"><div className="text-5xl text-green-600">✓</div><h2 className="mt-2 text-2xl font-bold">{noDisponibles.length ? "Reserva parcial confirmada" : "¡Reserva realizada correctamente!"}</h2><p className="mt-2 text-sm text-[#6F665C]">La reserva se registró correctamente y los datos del cliente quedaron guardados.</p><p className="mt-2 font-semibold">{firstName.trim()}</p></div>
+            {resumenReserva}
             {(confirmadasDetalle.length ? confirmadasDetalle : reservadasTemporales.map(numero => ({boleta_id:numero,numero,comprobante_url:null}))).map((boleta) => (
               <div key={boleta.boleta_id} className="rounded-xl border border-[#E0D9CE] bg-[#F9F6F1] p-4">
                 <div className="flex items-center justify-between gap-2"><p className="font-bold">Boleta N.º {boleta.numero}</p><span className="rounded-full bg-orange-100 px-3 py-1 text-xs font-bold text-orange-800">Debe</span></div>

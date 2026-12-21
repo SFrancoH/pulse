@@ -1136,3 +1136,12 @@ Se integra solo el buscador de cd887fcc905a375c6f9a2e642e31fd3527481bdb. Cada pr
 ### 2026-12-20 · Talón y datos del comprador · PR #51
 
 Se conserva el buscador publicado en a348f3dd3ee65ec606aaf1d3677782b1c011a02f. Ambas vistas de la boleta usan datosComprador en servidor. Se elimina dirección del talón y se amplía el nombre. Nombre y teléfono completos para administradores autorizados o el vendedor asignado, iniciales y terminación para visitantes. Sin cambios en pagos, reservas ni enlaces. Pruebas de presentación y permisos en tests/boleta-virtual.test.mjs.
+
+## 2026-12-20 · Reservas de PULSE bajo demanda
+
+Implementado en ventas. Se elimina la consulta periódica de disponibilidad y reservas recientes. El contador de un minuto es local. El servidor sigue resolviendo la disponibilidad al apartar y confirmar. Un lote parcial distingue los números apartados de los no disponibles y muestra el resultado final según las confirmaciones recibidas. Cuando ninguno está disponible, Aceptar actualiza la lista conservando los datos del formulario.
+
+En administración, «Revisar reservas y alertas» consulta los cambios desde la apertura. Los pendientes de integración también se consultan al abrir y al confirmar localmente. Sin cambios en datos, permisos, RPC ni webhooks.
+
+Se simularon tres números con conflicto total, parcial y pérdida adicional al confirmar. Se verificaron los mensajes y el envío exclusivo de números apartados, sin ventas reales.
+TypeScript y pruebas Node correctos (72 aprobadas). Se probaron ambos formularios de ventas.

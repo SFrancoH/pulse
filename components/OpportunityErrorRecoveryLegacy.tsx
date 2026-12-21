@@ -27,7 +27,6 @@ type Props = {
 };
 
 const RECOVERY_FORM_URL = "https://conector.soysebastianfranco.com/widget/form/sWvX4OJBvd9XAZkewUtB";
-const POLL_MS = 5 * 60 * 1000;
 const MAX_CONSECUTIVOS = 10;
 
 export default function OpportunityErrorRecovery({ proyectoId, proyectoNombre }: Props) {
@@ -56,8 +55,9 @@ export default function OpportunityErrorRecovery({ proyectoId, proyectoNombre }:
 
   useEffect(() => {
     void consultar();
-    const timer = window.setInterval(() => void consultar(), POLL_MS);
-    return () => window.clearInterval(timer);
+    const revisar = () => void consultar();
+    window.addEventListener("pulse:consultar-pendientes", revisar);
+    return () => window.removeEventListener("pulse:consultar-pendientes", revisar);
   }, [consultar]);
 
   const formularioUrl = useMemo(() => {

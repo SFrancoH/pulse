@@ -27,8 +27,9 @@ export default function OpportunityErrorRecovery({proyectoId}:Props){
 
  useEffect(()=>{
   void consultar();
-  const interval=window.setInterval(()=>void consultar(),30000);
-  return ()=>window.clearInterval(interval);
+    const revisar = () => void consultar();
+    window.addEventListener("pulse:consultar-pendientes", revisar);
+    return () => window.removeEventListener("pulse:consultar-pendientes", revisar);
  },[consultar]);
 
  const actual=alertas.find(a=>a.id===seleccionada)||null;
