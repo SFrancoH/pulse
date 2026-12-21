@@ -646,3 +646,19 @@ test("GHL: GET números aleatorios usa query parameters y devuelve 150 con el co
  assert.equal(postRes.status,200);
  assert.equal((await postRes.json()).numeros.length,150);
 });
+
+test("ventas solo usa el reloj local y confirma el subconjunto apartado", () => {
+  for (const nombre of ["ProyectoVentaReservaClient", "ProyectoVentaReservaLegacyClient"]) {
+    const source = file("components/" + nombre + ".tsx");
+    assert.equal(source.match(/setInterval\(/g)?.length, 1);
+    assert.match(source, /setInterval\(\(\) => \{\s*setSegundos\([^;]+;\s*\}, 1000\)/);
+    assert.match(source, /action: "confirm", numeros: reservadasTemporales/);
+    assert.match(source, /seleccionados.filter\(n => !apartadas.includes\(n\)\)/);
+    assert.match(source, /seleccionados.filter\(n => !confirmadas.includes\(n\)\)/);
+    assert.match(source, /!reservadasTemporales.length && <button[^>]*.*Aceptar/);
+    assert.match(source, /No se reservaron para ti/);
+  }
+  for (const nombre of ["AdminSalesReservationMonitor", "OpportunityErrorRecovery", "OpportunityErrorRecoveryLegacy", "ProyectoVentaClient"]) {
+    assert.doesNotMatch(file("components/" + nombre + ".tsx"), /setInterval\(/);
+  }
+});

@@ -1,5 +1,5 @@
+import RevisarReservas from "@/components/AdminSalesReservationMonitor";
 import { BOLETA_LIBRE_FILTER } from "@/lib/boleta-availability";
-import AdminSalesReservationMonitor from "@/components/AdminSalesReservationMonitor";
 import OpportunityErrorRecovery from "@/components/OpportunityErrorRecovery";
 import OpportunityErrorRecoveryLegacy from "@/components/OpportunityErrorRecoveryLegacy";
 import PreviousWinners from "@/components/PreviousWinners";
@@ -22,7 +22,6 @@ const OCTOBER_PROJECT_ID = "z6D7TmXDOdu2At3H4Tqy_sorteo_10_de_octubre";
 
 export default async function AdminProjectSalesPage({ params }: Props) {
   const { proyectoId } = await params;
-  const baselineReservas = new Date().toISOString();
   const { proyecto: proyectoAutorizado, error: authError } = await requireProjectSalesAccess(proyectoId);
 
   if (authError || !proyectoAutorizado) {
@@ -74,7 +73,8 @@ export default async function AdminProjectSalesPage({ params }: Props) {
   return (
     <>
       <div className="sticky top-0 z-[800] border-b border-[#D8CFC3] bg-[#1A1A1A] px-4 py-2 text-center text-sm font-semibold text-white">
-        Modo administrativo · Las nuevas reservas bloquearán esta pantalla hasta actualizar los números.
+        Modo administrativo · La disponibilidad se verifica al solicitar la reserva.
+        <RevisarReservas endpoint={`/api/admin/proyectos/${encodeURIComponent(proyectoId)}/reservas-nuevas`} desde={new Date().toISOString()} />
       </div>
 
       {process.env.PULSE_RESERVAS_V2 === "enabled" ? <OpportunityErrorRecovery proyectoId={proyectoId} proyectoNombre={proyecto.nombre || ""} /> : <OpportunityErrorRecoveryLegacy proyectoId={proyectoId} proyectoNombre={proyecto.nombre || ""} />}
@@ -110,7 +110,6 @@ export default async function AdminProjectSalesPage({ params }: Props) {
 
       <PreviousWinners winners={ganadores} />
 
-      <AdminSalesReservationMonitor proyectoId={proyectoId} baseline={baselineReservas} />
     </>
   );
 }
